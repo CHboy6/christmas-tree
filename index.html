@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#060c17">
+  <meta name="description" content="一颗星落向湖面，长成陪你过圣诞的粒子圣诞树。">
+  <meta property="og:title" content="星落成树 · 粒子圣诞树">
+  <meta property="og:description" content="点击开启极光与音乐，一起点亮这颗圣诞树。">
   <title>星落成树 · 粒子圣诞树</title>
   <style>
 * { box-sizing: border-box; }
@@ -79,6 +82,10 @@ footer {
   background: #fff5d6; box-shadow: 0 0 10px #ffd79180;
 }
 #seek::-moz-range-thumb { width: 11px; height: 11px; border-radius: 50%; background: var(--gold); border: none; }
+#bgmToggle .mute { display: none; }
+#bgmToggle[aria-pressed="false"] .wave { display: none; }
+#bgmToggle[aria-pressed="false"] .mute { display: inline; }
+#bgmToggle[aria-pressed="true"] { color: var(--gold); }
 #player.quiet:not(:focus-within) { cursor: none; }
 #player.quiet .tools:not(:focus-within) { opacity: 0; pointer-events: none; }
 @media(max-width: 620px), (max-height: 480px) {
@@ -90,13 +97,93 @@ footer {
   .group button { padding-inline: 10px; }
   #time, #total { font-size: 12px; }
 }
-</style>
+
+/* ===== 开场遮罩 ===== */
+#gate {
+  position: absolute; inset: 0; z-index: 30;
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+  text-align: center; cursor: pointer;
+  background: radial-gradient(ellipse at 50% 46%, rgba(4, 11, 24, .18) 0%, rgba(2, 7, 16, .62) 68%, rgba(1, 4, 10, .86) 100%);
+  transition: opacity .75s ease, visibility .75s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+#gate.leaving { opacity: 0; visibility: hidden; pointer-events: none; }
+.gate-card { transform: translateY(-2vh); }
+.gate-kicker {
+  margin: 0 0 14px; color: var(--gold); font-size: 12px;
+  letter-spacing: .42em; text-indent: .42em; opacity: .88;
+}
+#gate h2 {
+  margin: 0 0 12px; color: #fff4dd;
+  font: 600 clamp(34px, 5.6vw, 56px)/1.15 "Songti SC", SimSun, serif;
+  letter-spacing: .24em; text-indent: .24em;
+  text-shadow: 0 0 30px rgba(255, 210, 132, .45), 0 2px 14px rgba(0, 0, 0, .5);
+}
+.gate-tip { margin: 0 0 26px; color: #c8d6ea; font-size: 13px; letter-spacing: .14em; }
+#gateBtn {
+  height: 44px; min-width: 0; padding: 0 30px; border-radius: 999px;
+  border: 1px solid rgba(255, 232, 186, .75); font-size: 14px; font-weight: 600;
+  letter-spacing: .16em; color: #2a1b05;
+  background: linear-gradient(180deg, #fff2d2, #f2c478);
+  box-shadow: 0 0 34px rgba(255, 197, 108, .42), inset 0 1px 0 rgba(255, 255, 255, .55);
+}
+#gateBtn:hover { color: #1b1103; background: linear-gradient(180deg, #fff7e2, #f8cf8a); }
+.gate-sub { margin: 16px 0 0; color: #8fa2bd; font-size: 12px; letter-spacing: .08em; }
+#gate.leaving .gate-card { transform: translateY(-4vh) scale(.97); transition: transform .75s ease; }
+
+/* ===== 定制祝福面板 ===== */
+#customPanel {
+  position: absolute; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(2, 6, 14, .58); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+}
+#customPanel form {
+  width: min(92vw, 390px); max-height: 92vh; overflow: auto;
+  background: linear-gradient(180deg, rgba(14, 26, 48, .97), rgba(7, 14, 28, .97));
+  border: 1px solid rgba(190, 205, 226, .25); border-radius: 18px;
+  padding: 20px 18px 14px; box-shadow: 0 22px 70px rgba(0, 0, 0, .6);
+}
+#customPanel h2 {
+  margin: 0 0 6px; color: #ffeacb; font: 500 19px/1.3 "Songti SC", SimSun, serif; letter-spacing: .12em;
+}
+#customPanel .hint { margin: 0 0 14px; color: #9fb1ca; font-size: 12px; line-height: 1.65; }
+#customPanel label { display: block; margin-bottom: 10px; color: #b8c8de; font-size: 12px; }
+#customPanel input {
+  display: block; width: 100%; margin-top: 5px; padding: 9px 11px;
+  background: #071021; border: 1px solid rgba(190, 205, 226, .22); border-radius: 10px;
+  color: #f2f7ff; font: inherit; font-size: 14px;
+}
+#customPanel input::placeholder { color: #5f718a; }
+#customPanel .actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 4px; }
+#customPanel button {
+  min-width: 0; height: 34px; padding: 0 16px; border-radius: 999px;
+  border: 1px solid rgba(190, 205, 226, .28); color: #d8e3f4; font-size: 13px;
+}
+#customPanel #customOk {
+  border: 0; color: #281b06; font-weight: 600;
+  background: linear-gradient(180deg, #fff0ce, #f3c57a);
+}
+#customPanel #customOk:hover, #customPanel #customClose:hover, #customPanel #customCopy:hover { color: #fff2ce; }
+#customPanel #customOk:hover { color: #180f02; }
+#customResult { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+#customLink { flex: 1; min-width: 0; font-size: 12px !important; color: #cfe0f7 !important; }
+#customCopy { flex: none; border-color: rgba(255, 225, 171, .5) !important; color: #ffe1ab !important; }
+#customToast { margin: 9px 0 0; min-height: 18px; color: #8fe3b4; font-size: 12px; }
+@media(max-width: 620px) {
+  #customPanel form { padding: 17px 15px 12px; }
+  .gate-tip { font-size: 12px; letter-spacing: .08em; }
+}
+
+  </style>
 </head>
 <body>
   <main id="player">
     <div id="frame">
+      <!-- 写实背景底图（清理自原视频画面）+ 手绘极光层 + WebGL 透明前景 -->
+      <img id="bgWide" src="./bg-wide.jpg" alt="" aria-hidden="true" hidden>
+      <img id="bgTall" src="./bg-tall.jpg" alt="" aria-hidden="true" hidden>
       <!-- 本地视频只作底层。前景和倒影在透明画布上独立运行。 -->
       <video id="plate" muted playsinline preload="none" aria-hidden="true"></video>
+      <canvas id="backdrop" aria-hidden="true"></canvas>
       <canvas id="tree" aria-label="一颗星落向湖面，带起旋转的金色与冰蓝色粒子，在空中长成圣诞树。"></canvas>
       <p id="notice" role="status">正在点亮星光…</p>
     </div>
@@ -106,6 +193,8 @@ footer {
         <path d="M25 1L26 5L30 6L26 7L25 11L24 7L20 6L24 5Z"/>
       </svg>星落成树</h1>
       <div class="group">
+        <button id="customize" type="button" title="定制祝福语并生成专属链接">定制</button>
+        <i></i>
         <button id="isolate" aria-pressed="false" title="隐藏背景和外围装饰">纯树</button>
         <i></i>
         <button id="wide" aria-pressed="true" title="横屏 16:9">横屏</button>
@@ -126,10 +215,49 @@ footer {
       <button id="save" title="导出当前透明前景 PNG" aria-label="导出透明帧">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2Z"/><circle cx="8" cy="9" r="1.6"/><path d="m4 18 5-5 3 3 4-5 5 6"/></svg>
       </button>
+      <button id="bgmToggle" type="button" title="背景音乐（M）" aria-label="背景音乐开关" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9.5h3.4L12 5.6v12.8l-4.6-3.9H4z"/>
+          <path class="wave" d="M15.6 9a4.2 4.2 0 0 1 0 6"/>
+          <path class="wave" d="M18.2 6.4a8 8 0 0 1 0 11.2"/>
+          <path class="mute" d="M16 9.6l4.6 4.8M20.6 9.6L16 14.4"/>
+        </svg>
+      </button>
       <button id="expand" title="全屏（F）" aria-label="全屏">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V4h6m6 0h6v5m0 6v5h-6M9 20H3v-5"/></svg>
       </button>
     </footer>
+
+    <!-- 定制祝福面板 -->
+    <section id="customPanel" hidden role="dialog" aria-modal="true" aria-labelledby="customTitle">
+      <form id="customForm">
+        <h2 id="customTitle">定制这份圣诞祝福</h2>
+        <p class="hint">写好祝福语，生成专属链接发给微信好友，对方点开就能看到写着你祝福的圣诞树。</p>
+        <label>送给谁（可选）<input id="customTo" maxlength="8" autocomplete="off" placeholder="例如：小明"></label>
+        <label>祝福语<input id="customMsg" maxlength="20" autocomplete="off" placeholder="愿你走得再远，都有人为你留灯"></label>
+        <div class="actions">
+          <button type="button" id="customClose">先看看</button>
+          <button type="submit" id="customOk">生成专属链接</button>
+        </div>
+        <div id="customResult" hidden>
+          <input id="customLink" readonly aria-label="专属链接">
+          <button type="button" id="customCopy">复制链接</button>
+        </div>
+        <p id="customToast" role="status"></p>
+      </form>
+    </section>
+
+    <!-- 开场：一次点击同时放行声音并从头播放动画，保证音画同步 -->
+    <div id="gate" role="dialog" aria-modal="true" aria-label="点击开启极光与音乐">
+      <div class="gate-card">
+        <p class="gate-kicker">MERRY CHRISTMAS</p>
+        <h2>星落成树</h2>
+        <p class="gate-tip">点击开启极光与音乐，一起点亮这颗圣诞树</p>
+        <button id="gateBtn" type="button">✦ 点击点亮 ✦</button>
+      </div>
+    </div>
+
+    <audio id="bgm" preload="auto" src="./bgm.m4a"></audio>
   </main>
   <noscript>请在启用 JavaScript 的浏览器中打开。</noscript>
   <script>
@@ -137,11 +265,11 @@ footer {
     window.addEventListener('error', () => {
       const note = document.getElementById('notice');
       note.hidden = false;
-      note.textContent = '当前浏览器无法绘制 3D 粒子，请用手机自带浏览器或 Chrome 打开本页。';
+      note.textContent = '无法绘制粒子。请启用浏览器图形加速，并检查源码是否解压完整。';
     });
   </script>
   <!-- 顺序对应初始化过程。普通脚本让 file:// 双击预览也可以离线使用。 -->
-  <script data-src="src/settings.js">
+  <script>
 'use strict';
 
 // 修改这里后刷新页面即可。比例值 1 代表原版，密度填 0 可以单独关掉某组粒子。
@@ -163,13 +291,30 @@ const SETTINGS = {
   fireworks: true,
   greeting: true,              // 手写 Merry Christmas 与下一行中文
   message: '愿你走得再远，都有人为你留灯',
-  maxEdge: 1440,               // 预览画布的长边上限，较慢的设备可改为 1280
+  maxEdge: 1920,               // 预览画布的长边上限，较慢的设备可改为 1280
   fps: 30,                     // 最高预览帧率，切到后台会自动暂停
   autoplay: true               // 首次打开播放一遍，停在片尾
 };
 
-</script>
-  <script data-src="src/timeline.js">
+// 支持通过链接参数定制祝福：?to=小明&msg=圣诞快乐
+(function () {
+  try {
+    const q = new URLSearchParams(location.search);
+    const clean = (s, n) => Array.from(String(s || '').replace(/[\r\n<>]/g, ' ').trim()).slice(0, n).join('');
+    const to = clean(q.get('to'), 10);
+    const msg = clean(q.get('msg'), 24);
+    SETTINGS.to = to;
+    SETTINGS.customMsg = msg;
+    if (to || msg) {
+      const body = msg || SETTINGS.message;
+      SETTINGS.message = to ? ('致' + to + '：' + body) : body;
+      if (to) document.title = '致' + to + ' · 星落成树';
+    }
+  } catch (e) { /* 忽略非法参数 */ }
+})();
+
+  </script>
+  <script>
 'use strict';
 
 // 成片时间以秒计。第二列是原动画内部的时间坐标，调节前一列可改变各段节奏。
@@ -235,8 +380,8 @@ function stageCamera(ratio, seconds) {
     SETTINGS.scale, swingYaw(seconds)];
 }
 
-</script>
-  <script data-src="src/geometry.js">
+  </script>
+  <script>
 'use strict';
 
 // 所有粒子共享投影、树轴和星芒轨迹。世界单位相当于画面高度的千分之一。
@@ -346,8 +491,8 @@ void main() {
   gl_Position = vec4(uv*2.-1., 0., 1.);
 }`;
 
-</script>
-  <script data-src="src/webgl.js">
+  </script>
+  <script>
 'use strict';
 
 // WebGL 2 通用的着色器、顶点缓冲与渲染目标。
@@ -513,8 +658,8 @@ function off() {
   gl.disable(gl.BLEND)
 }
 
-</script>
-  <script data-src="src/tree.js">
+  </script>
+  <script>
 'use strict';
 
 // 树本体。makeTree 从树干、13 层轮生枝条一路细分到针叶和枝端挂饰。
@@ -852,8 +997,8 @@ function makeTree() {
 
 const [drawTree, drawBells, drawSparks, drawLace] = makeTree();
 
-</script>
-  <script data-src="src/ribbon.js">
+  </script>
+  <script>
 'use strict';
 
 // 金线分成四条主丝、亮点、散开的微粒和短尾迹。与树顶星共享 spiral 轨迹。
@@ -1010,8 +1155,8 @@ void main() {
   color = vec4(c*mix(1.26, .78, born), 0.);
 }`);
 
-</script>
-  <script data-src="src/accents.js">
+  </script>
+  <script>
 'use strict';
 
 // 独立粒子组。前两组是近、远雪花，其余是湖面、树根、落水与树顶散射。
@@ -1113,8 +1258,8 @@ const snow = motesOf(0, 1270, 1.6, 6.6),
 // 旧版星点使用过这段随机序列，保留后续烟花与粒子的初始位置。
 for (let i = 0; i < 48 * 7; i++) r();
 
-</script>
-  <script data-src="src/fireworks.js">
+  </script>
+  <script>
 'use strict';
 
 // 烟花时间直接按秒计。矩阵每行依次是横坐标、高度、起始秒数、半径、色板序号。
@@ -1215,8 +1360,8 @@ function celebrate(t) {
   }
 }
 
-</script>
-  <script data-src="src/greeting.js">
+  </script>
+  <script>
 'use strict';
 
 // 英文由贝塞尔路径描边，中文单独栅格化成纹理。文字在成树后显示。
@@ -1228,16 +1373,27 @@ function inscription(words) {
   tile.width = 2160;
   tile.height = 192;
   const ctx = tile.getContext('2d');
-  ctx.font = '91px "Songti SC","STSong","SimSun","Noto Serif CJK SC",serif';
+  let chars = Array.from(words);
+  // 定制祝福语较长时自动缩小字号，避免字与字重叠
+  const fs = chars.length > 16 ? Math.max(44, Math.round(91 * 17 / chars.length)) : 91;
+  ctx.font = fs + 'px "Songti SC","STSong","SimSun","Noto Serif CJK SC",serif';
   ctx.fillStyle = '#fff';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  let chars = Array.from(words),
-    sp = min(127, 2020 / Math.max(1, chars.length));
+  let sp = min(127, 2020 / Math.max(1, chars.length));
   chars.forEach((ch, i) => ctx.fillText(ch, tile.width * .5 + sp * (i - (chars.length - 1) * .5), 101));
   upload(chinese, tile);
 }
 inscription(SETTINGS.message);
+
+// 供定制面板实时刷新中文祝福语
+window.setGreetingMessage = function (words) {
+  SETTINGS.message = words;
+  inscription(words);
+  if (window.FirPlayer) {
+    try { renderTree(window.FirPlayer.time, { pure: false }); } catch (e) { /* ignore */ }
+  }
+};
 const letterCommon = `
 uniform vec4 box;
 vec2 place(vec2 p) {return vec2(box.x+p.x*box.z, box.y-p.y*box.z); }
@@ -1435,8 +1591,8 @@ function writeGreeting(t) {
   });
 }
 
-</script>
-  <script data-src="src/particles.js">
+  </script>
+  <script>
 'use strict';
 
 // 组 0～2 沿不同螺旋向内汇聚，组 3～5 从水面向外散成金环。
@@ -1678,8 +1834,8 @@ function makeDrift() {
 
 const drawDrift = makeDrift();
 
-</script>
-  <script data-src="src/water.js">
+  </script>
+  <script>
 'use strict';
 
 // 只从树的实时发光层采样。横向扰动产生碎波，三次取样将倒影拉开。
@@ -1787,8 +1943,8 @@ void main() {
   color = vec4(max(c, vec3(0.)), alpha);
 }`);
 
-</script>
-  <script data-src="src/stage.js">
+  </script>
+  <script>
 'use strict';
 
 // 只渲染透明前景。山、水和天空在画布下面，不占用树的纹理单元。
@@ -1864,8 +2020,8 @@ function renderTree(seconds, { pure = false, greeting = SETTINGS.greeting } = {}
   pass(film, { src: scene.tex, glow: blooms[0].tex });
 }
 
-</script>
-  <script data-src="src/player.js">
+  </script>
+  <script>
 'use strict';
 
 // 背景视频和 WebGL 是两个独立图层。纯树模式无需载入媒体文件。
@@ -1878,8 +2034,10 @@ function renderTree(seconds, { pure = false, greeting = SETTINGS.greeting } = {}
   const play = byId('play');
   const isolate = byId('isolate');
   const note = byId('notice');
+  const audio = byId('bgm');
+  const gate = byId('gate');
   const hasVideo = !!(plate.dataset.wide && plate.dataset.tall);
-  let pure = false; // 本版无背景视频：保留烟花、飘雪与祝福文字
+  let pure = !hasVideo || !SETTINGS.background;
   let tall = SETTINGS.orientation === 'auto' ? innerHeight > innerWidth : SETTINGS.orientation === 'tall';
   let playing = false;
   let seconds = 0;
@@ -1894,6 +2052,24 @@ function renderTree(seconds, { pure = false, greeting = SETTINGS.greeting } = {}
     replay: 'M4 10A8.35 8.35 0 1 1 4 15M4 10V4M4 10H10'
   };
 
+  // 背景音乐与动画共用同一条时间轴：开始 / 暂停 / 跳转 / 重播都对齐到同一秒数
+  function audioSeek(t) {
+    if (!audio || audio.readyState < 1 || !Number.isFinite(audio.duration)) return;
+    const target = clamp(t, 0, Math.max(0, audio.duration - 0.03));
+    if (Math.abs(audio.currentTime - target) > 0.06) {
+      try { audio.currentTime = target; } catch (e) { /* ignore */ }
+    }
+  }
+  function audioPlay() {
+    if (!audio) return;
+    audioSeek(seconds);
+    const p = audio.play();
+    if (p && p.catch) p.catch(() => {});
+  }
+  function audioPause() {
+    if (audio && !audio.paused) audio.pause();
+  }
+
   // 长边上限控制显存占用。输出按 16 的倍数取整，保持准确的 16:9 或 9:16。
   function fit() {
     const unit = Math.min(player.clientWidth / (tall ? 9 : 16), player.clientHeight / (tall ? 16 : 9));
@@ -1907,7 +2083,7 @@ function renderTree(seconds, { pure = false, greeting = SETTINGS.greeting } = {}
   }
 
   function draw() {
-    renderTree(seconds, {pure});
+    renderTree(seconds, {pure: false});
     seek.value = seconds;
     seek.style.setProperty('--passed', (seconds / DURATION * 100) + '%');
     byId('time').textContent = seconds.toFixed(2).padStart(5, '0');
@@ -1937,12 +2113,14 @@ function renderTree(seconds, { pure = false, greeting = SETTINGS.greeting } = {}
     if (!playing) return;
     if (now >= nextDraw - 1) {
       nextDraw = now + interval - Math.min(interval / 2, Math.max(0, now - nextDraw));
-      const t = (now - origin) / 1000;
+      const t = pure ? (now - origin) / 1000 : plate.currentTime;
       seconds = clamp(t, 0, DURATION);
-      if (seconds >= DURATION) {
+      if (seconds >= DURATION || (!pure && plate.ended)) {
         finish();
         return;
       }
+      // 音乐与动画轻微漂移时拉回同一时间点（音频自然播完后不再拉）
+      if (audio && !audio.paused && !audio.ended && Math.abs(audio.currentTime - seconds) > 0.22) audioSeek(seconds);
       draw();
     }
     request = requestAnimationFrame(tick);
@@ -1951,6 +2129,7 @@ function renderTree(seconds, { pure = false, greeting = SETTINGS.greeting } = {}
   function pause() {
     playing = false;
     plate.pause();
+    audioPause();
     cancelAnimationFrame(request);
     controls();
   }
@@ -1959,6 +2138,7 @@ function renderTree(seconds, { pure = false, greeting = SETTINGS.greeting } = {}
     seconds = clamp(t, 0, DURATION);
     origin = performance.now() - seconds * 1000;
     if (!pure && plate.readyState >= 1) plate.currentTime = Math.min(seconds, DURATION - 1/60);
+    audioSeek(seconds);
     draw();
     controls();
   }
@@ -1981,6 +2161,7 @@ function renderTree(seconds, { pure = false, greeting = SETTINGS.greeting } = {}
     nextDraw = performance.now();
     origin = nextDraw - seconds * 1000;
     request = requestAnimationFrame(tick);
+    audioPlay();
     controls();
   }
 
@@ -1993,9 +2174,9 @@ function renderTree(seconds, { pure = false, greeting = SETTINGS.greeting } = {}
     const resume = playing;
     pause();
     tall = vertical;
-    pure = treeOnly;
-    plate.hidden = true;
-    if (!pure && hasVideo) {
+    pure = treeOnly || !hasVideo;
+    plate.hidden = pure;
+    if (!pure) {
       const path = tall ? plate.dataset.tall : plate.dataset.wide;
       if (plate.getAttribute('src') !== path) {
         plate.src = path;
@@ -2014,7 +2195,7 @@ function renderTree(seconds, { pure = false, greeting = SETTINGS.greeting } = {}
   });
   plate.addEventListener('ended', () => { if (!pure && playing) finish(); });
   plate.addEventListener('error', () => {
-    if (!hasVideo || pure) return;
+    if (pure) return;
     layout(tall, true);
     note.textContent = '背景暂时不可用，已切换到纯树模式。';
     note.hidden = false;
@@ -2060,6 +2241,8 @@ function renderTree(seconds, { pure = false, greeting = SETTINGS.greeting } = {}
   });
   window.addEventListener('keydown', event => {
     if (event.ctrlKey || event.altKey || event.metaKey) return;
+    if (gate && gate.isConnected) return;
+    if (event.target.closest('input, textarea, select, [contenteditable]')) return;
     if (event.code === 'Space' && event.target.closest('button')) return;
     switch (event.code) {
       case 'Space': toggle(); break;
@@ -2099,10 +2282,483 @@ function renderTree(seconds, { pure = false, greeting = SETTINGS.greeting } = {}
   });
   note.hidden = true;
   layout(tall, pure);
-  if (SETTINGS.autoplay && !matchMedia('(prefers-reduced-motion: reduce)').matches) start();
+  if (gate) setTime(8.35); // 开场遮罩后面先展示成树画面，点击后与音乐一起从头播放
+  else if (SETTINGS.autoplay && !matchMedia('(prefers-reduced-motion: reduce)').matches) start();
   else setTime(8.35);
 })();
 
-</script>
+  </script>
+  <script>
+'use strict';
+
+// 背景层：夜空、极光、右侧雪山、湖面。垫在 WebGL 透明前景（#tree）下面，只负责环境。
+// 构图参考成片：右边一座大雪山、左边远处一道低矮山脊、极光在树长成后渐入、湖面映出极光与山影。
+(() => {
+  const cv = document.getElementById('backdrop');
+  const frame = document.getElementById('frame');
+  if (!cv || !frame || !cv.getContext) return;
+  const ctx = cv.getContext('2d');
+  const aur = document.createElement('canvas');
+  const actx = aur.getContext('2d');
+  const photoW = document.getElementById('bgWide');
+  const photoT = document.getElementById('bgTall');
+  // 两张写实背景图里地平线的高度比例（清理自原视频画面）
+  const PHOTO_HZ = { wide: 0.771, tall: 0.720 };
+
+  let W = 0, H = 0, HOR = 0, AW = 0, AH = 0, isTall = false;
+  let stars = [], lights = [];
+
+  // 极光幕：主幕挂在右上，左侧一道低帘
+  const RIBBONS = [
+    { cx: 0.75, w: 0.58, y: 0.010, h: 0.78, hue: [64, 255, 168], speed: 0.42, amp: 0.050, freq: 0.9, ph: 0.0, op: 0.92 },
+    { cx: 0.29, w: 0.52, y: 0.480, h: 0.38, hue: [92, 255, 188], speed: -0.34, amp: 0.034, freq: 1.1, ph: 1.9, op: 0.62 },
+    { cx: 0.53, w: 0.32, y: 0.060, h: 0.58, hue: [104, 232, 255], speed: 0.31, amp: 0.030, freq: 1.3, ph: 3.3, op: 0.32 }
+  ];
+
+  // 右侧大雪山山脊（x 为画宽比例，y 为高出湖面的高度占画高比例）
+  const RIDGE_R = [[0.572, 0.0], [0.598, 0.028], [0.618, 0.020], [0.642, 0.062], [0.664, 0.050],
+    [0.688, 0.098], [0.710, 0.085], [0.730, 0.135], [0.752, 0.120], [0.772, 0.180], [0.790, 0.212],
+    [0.806, 0.198], [0.824, 0.262], [0.842, 0.242], [0.860, 0.318], [0.878, 0.278], [0.895, 0.290],
+    [0.915, 0.238], [0.940, 0.212], [0.965, 0.168], [0.990, 0.148], [1.020, 0.102], [1.06, 0.058]];
+  // 左侧远山（贴着湖面的低矮山脊）
+  const RIDGE_L = [[-0.02, 0.0], [0.010, 0.016], [0.034, 0.026], [0.058, 0.020], [0.082, 0.030],
+    [0.104, 0.022], [0.128, 0.014], [0.152, 0.006], [0.172, 0.0]];
+  // 雪面暗纹（岩石棱线），从山脊某点往左下方拖出一条暗带
+  const ROCKS = [[0.860, 0.318, 0.030, 0.16], [0.824, 0.262, 0.026, 0.13], [0.895, 0.290, 0.022, 0.12],
+    [0.772, 0.180, 0.024, 0.09], [0.940, 0.212, 0.028, 0.11], [0.730, 0.135, 0.022, 0.07],
+    [0.990, 0.148, 0.022, 0.08], [0.688, 0.098, 0.020, 0.055]];
+
+  function build() {
+    const cw = frame.clientWidth, ch = frame.clientHeight;
+    if (!cw || !ch) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let k = dpr;
+    const edge = 1500;
+    if (Math.max(cw, ch) * k > edge) k = edge / Math.max(cw, ch);
+    W = cv.width = Math.max(2, Math.round(cw * k));
+    H = cv.height = Math.max(2, Math.round(ch * k));
+    const ratio = cw / ch;
+    const tall = (isTall = ratio < 1.31);
+    // 与 stageCamera 的水线保持一致：竖屏 207 / 横屏 189（千分之一画高，从底部算起）
+    HOR = H * (1 - (tall ? 207 : 189) / 1000);
+    AW = Math.max(72, Math.round(W / 5));
+    AH = Math.max(64, Math.round(HOR * 0.99 / 5));
+    aur.width = AW; aur.height = AH;
+
+    stars = [];
+    const n = Math.round(W * H / 8200);
+    for (let i = 0; i < n; i++) {
+      stars.push({
+        x: Math.random() * W,
+        y: Math.pow(Math.random(), 1.3) * HOR * 0.98,
+        r: (0.5 + Math.random() * 1.5) * Math.max(1, W / 500),
+        ph: Math.random() * 6.283,
+        sp: 0.6 + Math.random() * 1.7
+      });
+    }
+    // 对岸的暖灯
+    lights = [];
+    for (let i = 0; i < 16; i++) {
+      lights.push({ x: (0.60 + Math.random() * 0.37) * W, y: HOR - Math.random() * H * 0.004, ph: Math.random() * 6.283 });
+    }
+  }
+
+  // 极光强度：跟着播放器的秒数走，树长成后（约 4.2s→8.2s）渐入，重播时再淡回来
+  function auroraAmount() {
+    let s;
+    if (window.FirPlayer && Number.isFinite(window.FirPlayer.time)) s = window.FirPlayer.time;
+    else s = (performance.now() / 1000) % 18.6;
+    const u = Math.min(1, Math.max(0, (s - 5.5) / 2.6));
+    return u * u * (3 - 2 * u);
+  }
+
+  // 写实背景：优先用清理自原视频画面的雪山湖泊照片垫底；图片未就绪时自动退回手绘背景
+  function drawPhoto() {
+    const img = isTall ? photoT : photoW;
+    if (!img || !img.complete || !img.naturalWidth) return false;
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    const k = Math.max(W / iw, H / ih);
+    const dw = iw * k, dh = ih * k;
+    const hz = isTall ? PHOTO_HZ.tall : PHOTO_HZ.wide;
+    const x = (W - dw) / 2;
+    const y = HOR - hz * dh;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, x, y, dw, dh);
+    return true;
+  }
+
+  function drawAurora(t) {
+    actx.setTransform(1, 0, 0, 1, 0, 0);
+    actx.clearRect(0, 0, AW, AH);
+    actx.globalCompositeOperation = 'lighter';
+    for (const rb of RIBBONS) {
+      const cx = rb.cx * AW, half = rb.w * AW;
+      const baseY = rb.y * AH, hgt = rb.h * AH;
+      for (let x = 0; x < AW; x++) {
+        const d = (x - cx) / half;
+        if (d < -1 || d > 1) continue;
+        const env = Math.pow(Math.cos(d * Math.PI / 2), 1.15);
+        const wave = Math.sin(x * 0.018 * rb.freq + t * rb.speed + rb.ph) * 0.62 +
+          Math.sin(x * 0.045 * rb.freq + t * rb.speed * 1.6 + rb.ph * 2) * 0.22;
+        const yc = baseY + wave * rb.amp * AH + Math.sin(t * 0.45 + rb.ph) * AH * 0.018;
+        const rays = 0.58 + 0.42 * Math.sin(x * 0.15 + t * 1.05 + rb.ph) * Math.sin(x * 0.066 - t * 0.58 + rb.ph * 1.7);
+        const hh = hgt * (0.62 + 0.38 * env) * (0.86 + 0.14 * Math.sin(x * 0.075 - t * 0.6 + rb.ph));
+        const a0 = env * rays * rb.op;
+        if (a0 <= 0.004) continue;
+        const g = actx.createLinearGradient(0, yc, 0, yc + hh);
+        const [r, gg, b] = rb.hue;
+        g.addColorStop(0, 'rgba(' + r + ',' + gg + ',' + b + ',0)');
+        g.addColorStop(0.50, 'rgba(' + r + ',' + gg + ',' + b + ',' + (a0 * 0.5).toFixed(3) + ')');
+        g.addColorStop(0.84, 'rgba(' + r + ',' + gg + ',' + b + ',' + a0.toFixed(3) + ')');
+        g.addColorStop(1, 'rgba(' + Math.min(255, r + 70) + ',255,' + Math.min(255, b + 40) + ',0)');
+        actx.fillStyle = g;
+        actx.fillRect(x, yc, 1.25, hh);
+      }
+    }
+    actx.globalCompositeOperation = 'source-over';
+  }
+
+  function ridgePath(pts, y0, scale, closeY) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0] * W, y0);
+    for (const p of pts) ctx.lineTo(p[0] * W, HOR - p[1] * H * scale);
+    ctx.lineTo(pts[pts.length - 1][0] * W, closeY);
+    ctx.lineTo(pts[0][0] * W, closeY);
+    ctx.closePath();
+  }
+
+  function drawMountains(A) {
+    // 左侧远山：只比湖面高一点点，颜色更淡更远
+    ridgePath(RIDGE_L, HOR, 1, HOR + 1);
+    const gl = ctx.createLinearGradient(0, HOR - H * 0.035, 0, HOR);
+    gl.addColorStop(0, '#31496c');
+    gl.addColorStop(1, '#0d1c31');
+    ctx.fillStyle = gl;
+    ctx.fill();
+
+    // 右侧大雪山
+    ridgePath(RIDGE_R, HOR, 1, HOR + 1);
+    const g = ctx.createLinearGradient(0, HOR - 0.34 * H, 0, HOR);
+    g.addColorStop(0, '#dbe6f6');
+    g.addColorStop(0.08, '#b3c5e0');
+    g.addColorStop(0.22, '#7189ad');
+    g.addColorStop(0.46, '#33496d');
+    g.addColorStop(0.76, '#15253f');
+    g.addColorStop(1, '#0a1628');
+    ctx.fillStyle = g;
+    ctx.fill();
+
+    // 岩石暗纹：从山脊往左下方斜拖的暗带，让山体不是一块纯色
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(RIDGE_R[0][0] * W, HOR);
+    for (const p of RIDGE_R) ctx.lineTo(p[0] * W, HOR - p[1] * H);
+    ctx.lineTo(RIDGE_R[RIDGE_R.length - 1][0] * W, HOR);
+    ctx.closePath();
+    ctx.clip();
+    ctx.fillStyle = 'rgba(9, 20, 38, 0.34)';
+    for (const [x, h, w, d] of ROCKS) {
+      ctx.beginPath();
+      ctx.moveTo(x * W, HOR - h * H);
+      ctx.lineTo((x - w) * W, HOR - (h - d) * H);
+      ctx.lineTo((x - w * 0.55) * W, HOR - (h - d * 1.15) * H);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 山脊雪线（细亮边，不加粗）
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(RIDGE_R[0][0] * W, HOR - RIDGE_R[0][1] * H);
+    for (let i = 1; i < RIDGE_R.length; i++) ctx.lineTo(RIDGE_R[i][0] * W, HOR - RIDGE_R[i][1] * H);
+    ctx.strokeStyle = 'rgba(226, 238, 255, ' + (0.20 + 0.12 * A).toFixed(3) + ')';
+    ctx.lineWidth = Math.max(1, H * 0.001);
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    ctx.restore();
+
+    // 对岸暖灯
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const l of lights) {
+      const f = 0.62 + 0.38 * Math.sin(performance.now() / 700 + l.ph);
+      ctx.fillStyle = 'rgba(255, 186, 112, ' + (0.75 * f).toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.arc(l.x, l.y, Math.max(1, H * 0.0016), 0, 6.2832);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawWater(t, A, hasPhoto) {
+    if (!hasPhoto) {
+      const g = ctx.createLinearGradient(0, HOR, 0, H);
+      g.addColorStop(0, '#0c2138');
+      g.addColorStop(0.35, '#071528');
+      g.addColorStop(1, '#03080f');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, HOR, W, H - HOR);
+
+      // 右侧山体的暗色倒影：以水面为轴逐点镜像
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(RIDGE_R[0][0] * W, HOR);
+      for (const p of RIDGE_R) ctx.lineTo(p[0] * W, HOR + p[1] * H * 0.82);
+      ctx.lineTo(RIDGE_R[RIDGE_R.length - 1][0] * W, HOR);
+      ctx.closePath();
+      const mr = ctx.createLinearGradient(0, HOR, 0, HOR + 0.24 * H);
+      mr.addColorStop(0, 'rgba(22, 40, 66, 0.72)');
+      mr.addColorStop(1, 'rgba(6, 14, 26, 0.0)');
+      ctx.fillStyle = mr;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 湖面上的极光倒影（随极光强度出现）
+    if (A > 0.005) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const rows = 26;
+      for (let i = 0; i < rows; i++) {
+        const a = i / rows;
+        const yy = HOR + 2 + a * (H - HOR) * 0.8;
+        const wob = Math.sin(t * 0.9 + i * 0.7) * W * 0.022;
+        const alpha = ((1 - a) * 0.11 + 0.014) * A;
+        const gx = ctx.createLinearGradient(W * 0.14 + wob, 0, W * 0.98 + wob, 0);
+        gx.addColorStop(0, 'rgba(70,230,170,0)');
+        gx.addColorStop(0.42, 'rgba(80,235,175,' + alpha.toFixed(3) + ')');
+        gx.addColorStop(0.68, 'rgba(110,215,255,' + (alpha * 0.78).toFixed(3) + ')');
+        gx.addColorStop(1, 'rgba(110,215,255,0)');
+        ctx.fillStyle = gx;
+        ctx.fillRect(0, yy, W, Math.max(1, (H - HOR) * 0.014));
+      }
+      ctx.restore();
+    }
+  }
+
+  let t0 = performance.now();
+  function frameLoop(now) {
+    if (!W || !H) build();
+    if (W && H) {
+      const t = (now - t0) / 1000;
+      const A = auroraAmount();
+
+      const hasPhoto = drawPhoto();
+
+      if (!hasPhoto) {
+        // 夜空
+        const sky = ctx.createLinearGradient(0, 0, 0, HOR);
+        sky.addColorStop(0, '#030817');
+        sky.addColorStop(0.45, '#071634');
+        sky.addColorStop(0.85, '#0b2140');
+        sky.addColorStop(1, '#0d2946');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, HOR + 1);
+      }
+
+      // 紫色星云（随极光一起渐入）
+      if (A > 0.005) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const neb = ctx.createRadialGradient(W * 0.27, H * 0.22, 0, W * 0.27, H * 0.22, W * 0.34);
+        neb.addColorStop(0, 'rgba(128, 86, 196, ' + (0.20 * A).toFixed(3) + ')');
+        neb.addColorStop(0.55, 'rgba(86, 92, 196, ' + (0.10 * A).toFixed(3) + ')');
+        neb.addColorStop(1, 'rgba(60, 70, 160, 0)');
+        ctx.fillStyle = neb;
+        ctx.fillRect(0, 0, W, HOR);
+        ctx.restore();
+      }
+
+      // 星星（照片背景自带星空，只叠一层轻微闪烁）
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = '#e8f1ff';
+      for (const s of stars) {
+        ctx.globalAlpha = (hasPhoto ? 0.42 : 1) * (0.16 + 0.42 * (0.5 + 0.5 * Math.sin(t * s.sp + s.ph)));
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, 6.2832);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 极光
+      if (A > 0.005) {
+        drawAurora(t);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = Math.min(1, A * (hasPhoto ? 1.12 : 1));
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(aur, 0, 0, W, HOR);
+        ctx.restore();
+      }
+
+      if (!hasPhoto) drawMountains(A);
+      drawWater(t, A, hasPhoto);
+
+      // 水天交界的薄雾
+      const mist = ctx.createLinearGradient(0, HOR - H * 0.05, 0, HOR + H * 0.028);
+      mist.addColorStop(0, 'rgba(160,205,240,0)');
+      mist.addColorStop(0.6, 'rgba(165,205,240,' + (0.05 + 0.06 * A).toFixed(3) + ')');
+      mist.addColorStop(1, 'rgba(160,200,235,0)');
+      ctx.fillStyle = mist;
+      ctx.fillRect(0, HOR - H * 0.05, W, H * 0.078);
+    }
+    requestAnimationFrame(frameLoop);
+  }
+
+  if (window.ResizeObserver) new ResizeObserver(build).observe(frame);
+  window.addEventListener('resize', build);
+  requestAnimationFrame(frameLoop);
+})();
+  </script>
+  <script>
+'use strict';
+
+// 背景音乐：点击开场遮罩后与动画一起从 0 同步播放；
+// 右下角按钮 / M 键只切换静音，不打断音画同步。
+(() => {
+  const audio = document.getElementById('bgm');
+  const btn = document.getElementById('bgmToggle');
+  const gate = document.getElementById('gate');
+  if (!audio) return;
+
+  function sync() {
+    if (btn) btn.setAttribute('aria-pressed', audio.muted ? 'false' : 'true');
+  }
+  function toggleMute() {
+    audio.muted = !audio.muted;
+    sync();
+  }
+  audio.addEventListener('volumechange', sync);
+
+  // 开场：一次点击同时放行声音并从头播放动画，保证音画同步
+  if (gate) {
+    gate.addEventListener('click', () => {
+      if (gate.classList.contains('leaving')) return;
+      gate.classList.add('leaving');
+      setTimeout(() => gate.remove(), 800);
+      if (window.FirPlayer) {
+        window.FirPlayer.seek(0);
+        window.FirPlayer.play();
+      } else {
+        const p = audio.play();
+        if (p && p.catch) p.catch(() => {});
+      }
+    });
+  }
+
+  if (btn) {
+    btn.addEventListener('click', ev => {
+      ev.stopPropagation();
+      toggleMute();
+    });
+  }
+  window.addEventListener('keydown', ev => {
+    if (ev.ctrlKey || ev.altKey || ev.metaKey) return;
+    if (gate && gate.isConnected) return;
+    if (ev.target.closest('input, textarea, select, [contenteditable]')) return;
+    if (ev.code === 'KeyM') toggleMute();
+  });
+  sync();
+})();
+  </script>
+  <script>
+'use strict';
+
+// 定制祝福：生成带 ?to=&msg= 的专属链接，并实时刷新画面上的中文祝福语
+(() => {
+  const panel = document.getElementById('customPanel');
+  if (!panel) return;
+  const openBtn = document.getElementById('customize');
+  const form = document.getElementById('customForm');
+  const toInput = document.getElementById('customTo');
+  const msgInput = document.getElementById('customMsg');
+  const linkBox = document.getElementById('customLink');
+  const copyBtn = document.getElementById('customCopy');
+  const toast = document.getElementById('customToast');
+  const result = document.getElementById('customResult');
+  const closeBtn = document.getElementById('customClose');
+  const DEFAULT = '愿你走得再远，都有人为你留灯';
+  const MAX_TO = 8, MAX_MSG = 20;
+
+  function tidy(value, max) {
+    return Array.from(String(value || '').replace(/[\r\n<>]/g, ' ').trim()).slice(0, max).join('');
+  }
+  function compose(to, msg) {
+    const body = tidy(msg, MAX_MSG) || DEFAULT;
+    return to ? ('致' + to + '：' + body) : body;
+  }
+  function apply(to, msg) {
+    if (window.setGreetingMessage) window.setGreetingMessage(compose(to, msg));
+    document.title = to ? ('致' + to + ' · 星落成树') : '星落成树 · 粒子圣诞树';
+  }
+  function buildUrl(to, msg) {
+    const url = new URL(location.href);
+    url.search = '';
+    url.hash = '';
+    if (to) url.searchParams.set('to', to);
+    if (msg && msg !== DEFAULT) url.searchParams.set('msg', msg);
+    return url.toString();
+  }
+
+  function openPanel() {
+    toInput.value = SETTINGS.to || '';
+    msgInput.value = SETTINGS.customMsg || DEFAULT;
+    result.hidden = true;
+    toast.textContent = '';
+    panel.hidden = false;
+    setTimeout(() => msgInput.focus(), 30);
+  }
+  function closePanel() {
+    panel.hidden = true;
+  }
+
+  if (openBtn) openBtn.addEventListener('click', openPanel);
+  if (closeBtn) closeBtn.addEventListener('click', closePanel);
+  panel.addEventListener('click', e => { if (e.target === panel) closePanel(); });
+  window.addEventListener('keydown', e => {
+    if (!panel.hidden && e.code === 'Escape') {
+      e.stopPropagation();
+      closePanel();
+    }
+  }, true);
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const to = tidy(toInput.value, MAX_TO);
+    const msg = tidy(msgInput.value, MAX_MSG) || DEFAULT;
+    toInput.value = to;
+    msgInput.value = msg;
+    apply(to, msg);
+    const url = buildUrl(to, msg);
+    linkBox.value = url;
+    result.hidden = false;
+    toast.textContent = '专属链接已生成';
+    try { history.replaceState(null, '', url); } catch (err) { /* file:// 下忽略 */ }
+    // 跳到文字写好的时刻，关掉面板就能看到新祝福语的效果
+    if (window.FirPlayer && window.FirPlayer.time < 13) window.FirPlayer.seek(15.8);
+    linkBox.select();
+  });
+
+  if (copyBtn) {
+    copyBtn.addEventListener('click', async () => {
+      const text = linkBox.value;
+      let ok = false;
+      try {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      } catch (err) {
+        linkBox.select();
+        linkBox.setSelectionRange(0, 99999);
+        try { ok = document.execCommand('copy'); } catch (err2) { ok = false; }
+      }
+      toast.textContent = ok ? '已复制！去微信粘贴发给好友吧' : '复制失败，请长按链接手动复制';
+    });
+  }
+})();
+  </script>
 </body>
 </html>
