@@ -131,121 +131,101 @@ footer {
 .gate-sub { margin: 16px 0 0; color: #8fa2bd; font-size: 12px; letter-spacing: .08em; }
 #gate.leaving .gate-card { transform: translateY(-4vh) scale(.97); transition: transform .75s ease; }
 
-/* ===== 定制祝福面板 ===== */
-#customPanel {
-  position: absolute; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center;
-  padding: 16px; background: rgba(2, 6, 14, .58); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+/* ===== 带祝福的专属链接：竖屏打开横版时的提示 ===== */
+#rotateHint {
+  position: absolute; left: 50%; bottom: max(24px, env(safe-area-inset-bottom));
+  transform: translateX(-50%); z-index: 25;
+  padding: 8px 16px; border-radius: 999px;
+  border: 1px solid rgba(255, 225, 171, .28); background: rgba(8, 18, 36, .72);
+  color: #ffe1ab; font-size: 13px; letter-spacing: .06em; white-space: nowrap;
+  pointer-events: none; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
 }
-#customPanel form {
-  width: min(92vw, 390px); max-height: 92vh; overflow: auto;
-  background: linear-gradient(180deg, rgba(14, 26, 48, .97), rgba(7, 14, 28, .97));
-  border: 1px solid rgba(190, 205, 226, .25); border-radius: 18px;
-  padding: 20px 18px 14px; box-shadow: 0 22px 70px rgba(0, 0, 0, .6);
-}
-#customPanel h2 {
-  margin: 0 0 6px; color: #ffeacb; font: 500 19px/1.3 "Songti SC", SimSun, serif; letter-spacing: .12em;
-}
-#customPanel .hint { margin: 0 0 14px; color: #9fb1ca; font-size: 12px; line-height: 1.65; }
-#customPanel label { display: block; margin-bottom: 10px; color: #b8c8de; font-size: 12px; }
-#customPanel input {
-  display: block; width: 100%; margin-top: 5px; padding: 9px 11px;
-  background: #071021; border: 1px solid rgba(190, 205, 226, .22); border-radius: 10px;
-  color: #f2f7ff; font: inherit; font-size: 14px;
-}
-#customPanel input::placeholder { color: #5f718a; }
-#customPanel .actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 4px; }
-#customPanel button {
-  min-width: 0; height: 34px; padding: 0 16px; border-radius: 999px;
-  border: 1px solid rgba(190, 205, 226, .28); color: #d8e3f4; font-size: 13px;
-}
-#customPanel #customOk {
-  border: 0; color: #281b06; font-weight: 600;
-  background: linear-gradient(180deg, #fff0ce, #f3c57a);
-}
-#customPanel #customOk:hover, #customPanel #customClose:hover, #customPanel #customCopy:hover { color: #fff2ce; }
-#customPanel #customOk:hover { color: #180f02; }
-#customResult { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
-#customLink { flex: 1; min-width: 0; font-size: 12px !important; color: #cfe0f7 !important; }
-#customCopy { flex: none; border-color: rgba(255, 225, 171, .5) !important; color: #ffe1ab !important; }
-#customToast { margin: 9px 0 0; min-height: 18px; color: #8fe3b4; font-size: 12px; }
 @media(max-width: 620px) {
-  #customPanel form { padding: 17px 15px 12px; }
   .gate-tip { font-size: 12px; letter-spacing: .08em; }
 }
 
+
+/* ===== 视频底片 + 定制祝福文字覆盖 ===== */
+#frame > video { object-fit: cover; }
+#blessingOverlay { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+#blessingOverlay .bo-wrap {
+  position: absolute; left: 5.5%; top: 47.2%; width: 41%;
+  text-align: center; pointer-events: none;
+}
+#blessingOverlay .bo-to {
+  color: #fff0d4;
+  font-family: "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", serif;
+  font-weight: 600; letter-spacing: .12em; line-height: 1.25; white-space: nowrap;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .9), 0 0 14px rgba(255, 205, 120, .55), 0 0 32px rgba(0, 0, 0, .7);
+}
+#blessingOverlay .bo-to-tag {
+  font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 700;
+  font-size: .82em; letter-spacing: .26em; margin-right: .5em; color: #ffdf9e;
+}
+#blessingOverlay .bo-text {
+  color: #ffebc6; white-space: pre-line; text-align: center;
+  font-family: "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", serif;
+  font-weight: 600; letter-spacing: .09em; line-height: 1.48;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, .95), 0 0 18px rgba(0, 0, 0, .85), 0 0 22px rgba(255, 210, 140, .45);
+}
   </style>
 </head>
 <body>
   <main id="player">
     <div id="frame">
-      <!-- 写实背景底图（清理自原视频画面）+ 手绘极光层 + WebGL 透明前景 -->
-      <img id="bgWide" src="./bg-wide.jpg" alt="" aria-hidden="true" hidden>
-      <img id="bgTall" src="./bg-tall.jpg" alt="" aria-hidden="true" hidden>
-      <!-- 本地视频只作底层。前景和倒影在透明画布上独立运行。 -->
-      <video id="plate" muted playsinline preload="none" aria-hidden="true"></video>
-      <canvas id="backdrop" aria-hidden="true"></canvas>
-      <canvas id="tree" aria-label="一颗星落向湖面，带起旋转的金色与冰蓝色粒子，在空中长成圣诞树。"></canvas>
-      <p id="notice" role="status">正在点亮星光…</p>
-    </div>
-    <header class="tools">
-      <h1><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor" stroke="none">
-        <path d="M14 0C15.6 13.2 16.8 14.4 28 16C16.8 17.6 15.6 18.8 14 32C12.4 18.8 11.2 17.6 0 16C11.2 14.4 12.4 13.2 14 0Z"/>
-        <path d="M25 1L26 5L30 6L26 7L25 11L24 7L20 6L24 5Z"/>
-      </svg>星落成树</h1>
-      <div class="group">
-        <button id="customize" type="button" title="定制祝福语并生成专属链接">定制</button>
-        <i></i>
-        <button id="isolate" aria-pressed="false" title="隐藏背景和外围装饰">纯树</button>
-        <i></i>
-        <button id="wide" aria-pressed="true" title="横屏 16:9">横屏</button>
-        <button id="tall" aria-pressed="false" title="竖屏 9:16">竖屏</button>
+      <!-- 原片级极光/雪山/湖面圣诞场景底片（已清理水印）；纯树模式切换为 WebGL 透明前景 -->
+      <video id="plate" muted playsinline preload="auto" aria-hidden="true"
+        data-wide="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HD5EbD9O2oSrfhx6lCdcwexense"
+        data-tall="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CfNlbD2l9oNSW6xruYPcNNdbn9d"></video>
+      <canvas id="tree" aria-label="一颗星落向湖面，带起旋转的金色与冰蓝色粒子，在空中长成圣诞树。" hidden></canvas>
+      <div id="blessingOverlay" hidden aria-live="polite">
+        <div class="bo-wrap">
+          <div class="bo-to"><span class="bo-to-tag">TO</span><span class="bo-to-name"></span></div>
+          <div class="bo-text"></div>
+        </div>
       </div>
-    </header>
-    <footer class="tools">
-      <button id="play" title="播放或暂停（空格）" aria-label="播放">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path id="playIcon" fill="currentColor" stroke="none" d="M6 3L21 12L6 21Z"/>
-        </svg>
-      </button>
-      <output id="time">00.00</output>
-      <label id="timeline">
-        <input type="range" id="seek" value="0" min="0" max="18.6" step="0.01" aria-label="播放进度，单位为秒">
-      </label>
-      <span id="total">18.60</span>
-      <button id="save" title="导出当前透明前景 PNG" aria-label="导出透明帧">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2Z"/><circle cx="8" cy="9" r="1.6"/><path d="m4 18 5-5 3 3 4-5 5 6"/></svg>
-      </button>
-      <button id="bgmToggle" type="button" title="背景音乐（M）" aria-label="背景音乐开关" aria-pressed="true">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 9.5h3.4L12 5.6v12.8l-4.6-3.9H4z"/>
-          <path class="wave" d="M15.6 9a4.2 4.2 0 0 1 0 6"/>
-          <path class="wave" d="M18.2 6.4a8 8 0 0 1 0 11.2"/>
-          <path class="mute" d="M16 9.6l4.6 4.8M20.6 9.6L16 14.4"/>
-        </svg>
-      </button>
-      <button id="expand" title="全屏（F）" aria-label="全屏">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V4h6m6 0h6v5m0 6v5h-6M9 20H3v-5"/></svg>
-      </button>
-    </footer>
+      <p id="notice" role="status">正在点亮星光…</p>
+      <header class="tools">
+        <h1><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor" stroke="none">
+          <path d="M14 0C15.6 13.2 16.8 14.4 28 16C16.8 17.6 15.6 18.8 14 32C12.4 18.8 11.2 17.6 0 16C11.2 14.4 12.4 13.2 14 0Z"/>
+          <path d="M25 1L26 5L30 6L26 7L25 11L24 7L20 6L24 5Z"/>
+        </svg>星落成树</h1>
+        <div class="group">
+          <button id="isolate" aria-pressed="false" title="隐藏背景和外围装饰">纯树</button>
+          <i></i>
+          <button id="wide" aria-pressed="true" title="横屏 16:9">横屏</button>
+          <button id="tall" aria-pressed="false" title="竖屏 9:16">竖屏</button>
+        </div>
+      </header>
+      <footer class="tools">
+        <button id="play" title="播放或暂停（空格）" aria-label="播放">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path id="playIcon" fill="currentColor" stroke="none" d="M6 3L21 12L6 21Z"/>
+          </svg>
+        </button>
+        <output id="time">00.00</output>
+        <label id="timeline">
+          <input type="range" id="seek" value="0" min="0" max="18.6" step="0.01" aria-label="播放进度，单位为秒">
+        </label>
+        <span id="total">18.60</span>
+        <button id="save" title="导出当前透明前景 PNG" aria-label="导出透明帧">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2Z"/><circle cx="8" cy="9" r="1.6"/><path d="m4 18 5-5 3 3 4-5 5 6"/></svg>
+        </button>
+        <button id="bgmToggle" type="button" title="背景音乐（M）" aria-label="背景音乐开关" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5h3.4L12 5.6v12.8l-4.6-3.9H4z"/>
+            <path class="wave" d="M15.6 9a4.2 4.2 0 0 1 0 6"/>
+            <path class="wave" d="M18.2 6.4a8 8 0 0 1 0 11.2"/>
+            <path class="mute" d="M16 9.6l4.6 4.8M20.6 9.6L16 14.4"/>
+          </svg>
+        </button>
+        <button id="expand" title="全屏（F）" aria-label="全屏">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V4h6m6 0h6v5m0 6v5h-6M9 20H3v-5"/></svg>
+        </button>
+      </footer>
+    </div>
+    <div id="rotateHint" hidden>↻ 把手机横过来，全屏看祝福</div>
 
-    <!-- 定制祝福面板 -->
-    <section id="customPanel" hidden role="dialog" aria-modal="true" aria-labelledby="customTitle">
-      <form id="customForm">
-        <h2 id="customTitle">定制这份圣诞祝福</h2>
-        <p class="hint">写好祝福语，生成专属链接发给微信好友，对方点开就能看到写着你祝福的圣诞树。</p>
-        <label>送给谁（可选）<input id="customTo" maxlength="8" autocomplete="off" placeholder="例如：小明"></label>
-        <label>祝福语<input id="customMsg" maxlength="20" autocomplete="off" placeholder="愿你走得再远，都有人为你留灯"></label>
-        <div class="actions">
-          <button type="button" id="customClose">先看看</button>
-          <button type="submit" id="customOk">生成专属链接</button>
-        </div>
-        <div id="customResult" hidden>
-          <input id="customLink" readonly aria-label="专属链接">
-          <button type="button" id="customCopy">复制链接</button>
-        </div>
-        <p id="customToast" role="status"></p>
-      </form>
-    </section>
 
     <!-- 开场：一次点击同时放行声音并从头播放动画，保证音画同步 -->
     <div id="gate" role="dialog" aria-modal="true" aria-label="点击开启极光与音乐">
@@ -257,7 +237,7 @@ footer {
       </div>
     </div>
 
-    <audio id="bgm" preload="auto" src="./bgm.m4a"></audio>
+    <audio id="bgm" preload="auto" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/V3DdbK0hwoTuoFx0bslc54gcnQc"></audio>
   </main>
   <noscript>请在启用 JavaScript 的浏览器中打开。</noscript>
   <script>
@@ -285,8 +265,8 @@ const SETTINGS = {
   ornaments: true,             // 挂件和吊线
 
   // 以下设置只影响预览和外围装饰。选用纯树模式时隐藏视频、雪、烟花和文字。
-  background: false,
-  orientation: 'auto',         // 'auto' 按窗口判断，'wide' 为横版，'tall' 为竖版
+  background: true,
+  orientation: 'wide',         // 'auto' 按窗口判断，'wide' 为横版，'tall' 为竖版
   snow: true,
   fireworks: true,
   greeting: true,              // 手写 Merry Christmas 与下一行中文
@@ -296,23 +276,65 @@ const SETTINGS = {
   autoplay: true               // 首次打开播放一遍，停在片尾
 };
 
-// 支持通过链接参数定制祝福：?to=小明&msg=圣诞快乐
+// 带祝福的专属链接：公开页面只认“用私钥签过名”的 ?b=1&to=…&msg=…&sig=…。
+// 手动改地址栏里的文字不会生效；验证不通过时页面保持默认祝福。
 (function () {
+  const cleanTo = s => Array.from(String(s || '').replace(/[\r\n<>]/g, ' ').trim()).slice(0, 8).join('');
+  const cleanMsg = s => String(s || '').replace(/\r/g, '').replace(/[<>]/g, '').split('\n')
+    .map(l => Array.from(l.trim()).slice(0, 16).join(''))
+    .slice(0, 3).join('\n').replace(/^\n+|\n+$/g, '');
+  // 这里只放公钥（用来验证）。配对的私钥只保存在你自己的「圣诞祝福定制工具.html」里，不在公开页面中。
+  const PUBLIC_KEY = {"kty":"EC","crv":"P-256","x":"S_e5Rwp7XQkCXP04BPQfWympRi0EJ820WjGk18VD8Ms","y":"vUrGbnfEzn3rfC-8Zoj4d_5SZMj8Qh0UPb8-lD8REOo","ext":true};
+  const state = window.__blessing = { signed: false, forceWide: false, to: '', msg: '', fmt: 'to' };
+  window.__autoLandscape = true;
+  function fromB64url(s) {
+    const x = String(s || '').replace(/-/g, '+').replace(/_/g, '/');
+    const bin = atob(x + '='.repeat((4 - x.length % 4) % 4));
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  async function verify(to, msg, sig) {
+    if (!window.crypto || !crypto.subtle) return false;
+    const key = await crypto.subtle.importKey('jwk', PUBLIC_KEY, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+    const payload = new TextEncoder().encode('xmas-tree-blessing-v1\n' + to + '\n' + msg);
+    const raw = fromB64url(sig);
+    if (raw.length !== 64) return false;
+    return crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, raw, payload);
+  }
+  function applyBlessing(to, msg, fmt) {
+    let tries = 0;
+    (function wait() {
+      if (typeof window.setGreetingMessage === 'function') {
+        const plain = msg.replace(/\n/g, ' ');
+        window.setGreetingMessage(to ? (to + ' · ' + plain) : plain);
+        document.title = to ? ('TO ' + to + ' · 星落成树') : '星落成树';
+        state.signed = true;
+        state.to = to;
+        state.msg = msg;
+        state.fmt = fmt || 'to';
+        state.words = to ? ('TO ' + to + '\n' + msg) : msg;
+        document.documentElement.dataset.blessing = 'signed';
+        if (typeof window.updateBlessingOverlay === 'function') window.updateBlessingOverlay();
+      } else if (tries++ < 200) {
+        setTimeout(wait, 50);
+      }
+    })();
+  }
   try {
     const q = new URLSearchParams(location.search);
-    const clean = (s, n) => Array.from(String(s || '').replace(/[\r\n<>]/g, ' ').trim()).slice(0, n).join('');
-    const to = clean(q.get('to'), 10);
-    const msg = clean(q.get('msg'), 24);
-    SETTINGS.to = to;
-    SETTINGS.customMsg = msg;
-    if (to || msg) {
-      const body = msg || SETTINGS.message;
-      SETTINGS.message = to ? ('致' + to + '：' + body) : body;
-      if (to) document.title = '致' + to + ' · 星落成树';
-    }
-  } catch (e) { /* 忽略非法参数 */ }
+    const flag = q.get('b') === '1';
+    const sig = q.get('sig') || '';
+    if (!flag && !sig && !q.has('to') && !q.has('msg')) return;
+    SETTINGS.orientation = 'wide';
+    state.forceWide = true;
+    state.fmt = q.get('f') === 'zhi' ? 'zhi' : 'to';
+    if (!flag || !sig) return;
+    const to = cleanTo(q.get('to'));
+    const msg = cleanMsg(q.get('msg'));
+    verify(to, msg, sig).then(ok => { if (ok) applyBlessing(to, msg, state.fmt); }).catch(() => {});
+  } catch (e) { /* 参数非法时保持默认页面 */ }
 })();
-
   </script>
   <script>
 'use strict';
@@ -1386,7 +1408,7 @@ function inscription(words) {
 }
 inscription(SETTINGS.message);
 
-// 供定制面板实时刷新中文祝福语
+// 供签名验证通过后的专属祝福刷新中文祝福语
 window.setGreetingMessage = function (words) {
   SETTINGS.message = words;
   inscription(words);
@@ -2072,21 +2094,103 @@ function renderTree(seconds, { pure = false, greeting = SETTINGS.greeting } = {}
 
   // 长边上限控制显存占用。输出按 16 的倍数取整，保持准确的 16:9 或 9:16。
   function fit() {
-    const unit = Math.min(player.clientWidth / (tall ? 9 : 16), player.clientHeight / (tall ? 16 : 9));
-    frame.style.width = unit * (tall ? 9 : 16) + 'px';
-    frame.style.height = unit * (tall ? 16 : 9) + 'px';
-    // 保留足够的采样密度，避免小屏上一个像素的亮点叠加成白雾。
+    const pw = player.clientWidth, ph = player.clientHeight;
+    // 带祝福的横版链接：手机竖屏持机时直接把整个画面横过来铺满屏幕，不用再手动转手机。
+    const autoRot = !!(window.__autoLandscape !== false && !tall && ph > pw + 40);
+    const hint = byId('rotateHint');
+    if (hint) hint.hidden = true;
     const edge = clamp(SETTINGS.maxEdge, 960, 3840);
+    if (autoRot) {
+      frame.style.width = ph + 'px';
+      frame.style.height = pw + 'px';
+      frame.style.left = ((pw - ph) / 2) + 'px';
+      frame.style.top = ((ph - pw) / 2) + 'px';
+      frame.style.right = 'auto';
+      frame.style.bottom = 'auto';
+      frame.style.margin = '0';
+      frame.style.transform = 'rotate(90deg)';
+      frame.classList.toggle('tall', false);
+      player.classList.add('framed');
+      const dpr = window.devicePixelRatio || 1;
+      const k = Math.min(dpr, edge / Math.max(1, ph));
+      resize(Math.round(ph * k), Math.round(pw * k));
+      draw();
+      return;
+    }
+    frame.style.transform = 'none';
+    const unit = Math.min(pw / (tall ? 9 : 16), ph / (tall ? 16 : 9));
+    const fw = unit * (tall ? 9 : 16), fh = unit * (tall ? 16 : 9);
+    const fx = Math.max(0, (pw - fw) / 2), fy = Math.max(0, (ph - fh) / 2);
+    frame.style.width = fw + 'px';
+    frame.style.height = fh + 'px';
+    frame.style.left = fx + 'px';
+    frame.style.top = fy + 'px';
+    frame.style.right = 'auto';
+    frame.style.bottom = 'auto';
+    frame.style.margin = '0';
+    frame.classList.toggle('tall', tall);
+    // 标题栏和播放条贴着画框走，而不是贴在手机屏幕的上下边缘
+    player.style.setProperty('--fx', fx + 'px');
+    player.style.setProperty('--fw', fw + 'px');
+    player.classList.add('framed');
+    // 保留足够的采样密度，避免小屏上一个像素的亮点叠加成白雾。
     const n = Math.floor(Math.min(edge / 16, Math.max(80, unit * (window.devicePixelRatio || 1))));
     resize(n * (tall ? 9 : 16), n * (tall ? 16 : 9));
     draw();
   }
 
+  function updateBlessingOverlay() {
+    const ov = byId('blessingOverlay');
+    if (!ov) return;
+    const st = window.__blessing || {};
+    const wrap = ov.querySelector('.bo-wrap');
+    const toEl = ov.querySelector('.bo-to');
+    const tagEl = ov.querySelector('.bo-to-tag');
+    const nameEl = ov.querySelector('.bo-to-name');
+    const txt = ov.querySelector('.bo-text');
+    const to = (st.signed && st.to) ? st.to : '';
+    const msg = (st.signed && st.msg) ? st.msg : (SETTINGS.message || '');
+    const show = !!(msg && !pure);
+    ov.hidden = !show;
+    if (!show) return;
+
+    const frameEl = byId('frame');
+    const tallNow = frameEl.classList.contains('tall');
+    const fw = frameEl.clientWidth || 1280;
+    const lines = msg.split('\n');
+    const maxLen = Math.max.apply(null, lines.map(l => Array.from(l).length).concat([1]));
+
+    if (to) {
+      toEl.style.display = '';
+      tagEl.textContent = st.fmt === 'zhi' ? '' : 'TO';
+      tagEl.style.display = st.fmt === 'zhi' ? 'none' : '';
+      nameEl.textContent = st.fmt === 'zhi' ? ('致 ' + to) : to;
+      const fsTo = tallNow ? fw * 0.054 : Math.min(fw * 0.0215, fw * 0.36 / (maxLen * 1.2));
+      toEl.style.fontSize = fsTo.toFixed(1) + 'px';
+      wrap.style.top = tallNow ? '7.2%' : '46.9%';
+      txt.style.marginTop = (tallNow ? fw * 0.032 : fsTo * 0.55).toFixed(1) + 'px';
+    } else {
+      toEl.style.display = 'none';
+      wrap.style.top = tallNow ? '9.5%' : '47.8%';
+      txt.style.marginTop = '0px';
+    }
+    txt.textContent = msg;
+    const fsBody = tallNow
+      ? Math.min(fw * 0.048, (fw * 0.86) / (maxLen * 1.13))
+      : Math.min(fw * (to ? 0.0202 : 0.0205), (fw * 0.38) / (maxLen * 1.13));
+    txt.style.fontSize = fsBody.toFixed(1) + 'px';
+    txt.style.lineHeight = '1.5';
+    const op = clamp((seconds - 12.55) / 0.4, 0, 1);
+    ov.style.opacity = op.toFixed(3);
+  }
+  window.updateBlessingOverlay = updateBlessingOverlay;
+
   function draw() {
-    renderTree(seconds, {pure: false});
+    if (pure) renderTree(seconds, {pure: false});
     seek.value = seconds;
     seek.style.setProperty('--passed', (seconds / DURATION * 100) + '%');
     byId('time').textContent = seconds.toFixed(2).padStart(5, '0');
+    updateBlessingOverlay();
   }
 
   function controls() {
@@ -2176,6 +2280,10 @@ function renderTree(seconds, { pure = false, greeting = SETTINGS.greeting } = {}
     tall = vertical;
     pure = treeOnly || !hasVideo;
     plate.hidden = pure;
+    const treeCv = byId('tree');
+    if (treeCv) treeCv.hidden = !pure;
+    const saveBtn = byId('save');
+    if (saveBtn) saveBtn.hidden = !pure;
     if (!pure) {
       const path = tall ? plate.dataset.tall : plate.dataset.wide;
       if (plate.getAttribute('src') !== path) {
@@ -2184,6 +2292,8 @@ function renderTree(seconds, { pure = false, greeting = SETTINGS.greeting } = {}
       } else if (plate.readyState >= 1) {
         plate.currentTime = Math.min(seconds, DURATION - 1/60);
       }
+    } else {
+      plate.pause();
     }
     fit();
     controls();
@@ -2218,8 +2328,8 @@ function renderTree(seconds, { pure = false, greeting = SETTINGS.greeting } = {}
     a.click();
   }
 
-  byId('wide').onclick = () => layout(false, pure);
-  byId('tall').onclick = () => layout(true, pure);
+  byId('wide').onclick = () => { window.__autoLandscape = true; layout(false, pure); };
+  byId('tall').onclick = () => { window.__autoLandscape = false; layout(true, pure); };
   isolate.onclick = () => layout(tall, !pure);
   byId('save').onclick = saveFrame;
   byId('expand').onclick = fullscreen;
@@ -2230,6 +2340,7 @@ function renderTree(seconds, { pure = false, greeting = SETTINGS.greeting } = {}
   }
   play.onclick = toggle;
   canvas.onclick = toggle;
+  plate.onclick = toggle;
   seek.max = DURATION;
   byId('total').textContent = DURATION.toFixed(2);
   seek.oninput = () => { pause(); setTime(Number(seek.value)); };
@@ -2289,330 +2400,25 @@ function renderTree(seconds, { pure = false, greeting = SETTINGS.greeting } = {}
 
   </script>
   <script>
-'use strict';
-
-// 背景层：夜空、极光、右侧雪山、湖面。垫在 WebGL 透明前景（#tree）下面，只负责环境。
-// 构图参考成片：右边一座大雪山、左边远处一道低矮山脊、极光在树长成后渐入、湖面映出极光与山影。
-(() => {
-  const cv = document.getElementById('backdrop');
-  const frame = document.getElementById('frame');
-  if (!cv || !frame || !cv.getContext) return;
-  const ctx = cv.getContext('2d');
-  const aur = document.createElement('canvas');
-  const actx = aur.getContext('2d');
-  const photoW = document.getElementById('bgWide');
-  const photoT = document.getElementById('bgTall');
-  // 两张写实背景图里地平线的高度比例（清理自原视频画面）
-  const PHOTO_HZ = { wide: 0.771, tall: 0.720 };
-
-  let W = 0, H = 0, HOR = 0, AW = 0, AH = 0, isTall = false;
-  let stars = [], lights = [];
-
-  // 极光幕：主幕挂在右上，左侧一道低帘
-  const RIBBONS = [
-    { cx: 0.75, w: 0.58, y: 0.010, h: 0.78, hue: [64, 255, 168], speed: 0.42, amp: 0.050, freq: 0.9, ph: 0.0, op: 0.92 },
-    { cx: 0.29, w: 0.52, y: 0.480, h: 0.38, hue: [92, 255, 188], speed: -0.34, amp: 0.034, freq: 1.1, ph: 1.9, op: 0.62 },
-    { cx: 0.53, w: 0.32, y: 0.060, h: 0.58, hue: [104, 232, 255], speed: 0.31, amp: 0.030, freq: 1.3, ph: 3.3, op: 0.32 }
-  ];
-
-  // 右侧大雪山山脊（x 为画宽比例，y 为高出湖面的高度占画高比例）
-  const RIDGE_R = [[0.572, 0.0], [0.598, 0.028], [0.618, 0.020], [0.642, 0.062], [0.664, 0.050],
-    [0.688, 0.098], [0.710, 0.085], [0.730, 0.135], [0.752, 0.120], [0.772, 0.180], [0.790, 0.212],
-    [0.806, 0.198], [0.824, 0.262], [0.842, 0.242], [0.860, 0.318], [0.878, 0.278], [0.895, 0.290],
-    [0.915, 0.238], [0.940, 0.212], [0.965, 0.168], [0.990, 0.148], [1.020, 0.102], [1.06, 0.058]];
-  // 左侧远山（贴着湖面的低矮山脊）
-  const RIDGE_L = [[-0.02, 0.0], [0.010, 0.016], [0.034, 0.026], [0.058, 0.020], [0.082, 0.030],
-    [0.104, 0.022], [0.128, 0.014], [0.152, 0.006], [0.172, 0.0]];
-  // 雪面暗纹（岩石棱线），从山脊某点往左下方拖出一条暗带
-  const ROCKS = [[0.860, 0.318, 0.030, 0.16], [0.824, 0.262, 0.026, 0.13], [0.895, 0.290, 0.022, 0.12],
-    [0.772, 0.180, 0.024, 0.09], [0.940, 0.212, 0.028, 0.11], [0.730, 0.135, 0.022, 0.07],
-    [0.990, 0.148, 0.022, 0.08], [0.688, 0.098, 0.020, 0.055]];
-
-  function build() {
-    const cw = frame.clientWidth, ch = frame.clientHeight;
-    if (!cw || !ch) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let k = dpr;
-    const edge = 1500;
-    if (Math.max(cw, ch) * k > edge) k = edge / Math.max(cw, ch);
-    W = cv.width = Math.max(2, Math.round(cw * k));
-    H = cv.height = Math.max(2, Math.round(ch * k));
-    const ratio = cw / ch;
-    const tall = (isTall = ratio < 1.31);
-    // 与 stageCamera 的水线保持一致：竖屏 207 / 横屏 189（千分之一画高，从底部算起）
-    HOR = H * (1 - (tall ? 207 : 189) / 1000);
-    AW = Math.max(72, Math.round(W / 5));
-    AH = Math.max(64, Math.round(HOR * 0.99 / 5));
-    aur.width = AW; aur.height = AH;
-
-    stars = [];
-    const n = Math.round(W * H / 8200);
-    for (let i = 0; i < n; i++) {
-      stars.push({
-        x: Math.random() * W,
-        y: Math.pow(Math.random(), 1.3) * HOR * 0.98,
-        r: (0.5 + Math.random() * 1.5) * Math.max(1, W / 500),
-        ph: Math.random() * 6.283,
-        sp: 0.6 + Math.random() * 1.7
-      });
-    }
-    // 对岸的暖灯
-    lights = [];
-    for (let i = 0; i < 16; i++) {
-      lights.push({ x: (0.60 + Math.random() * 0.37) * W, y: HOR - Math.random() * H * 0.004, ph: Math.random() * 6.283 });
-    }
-  }
-
-  // 极光强度：跟着播放器的秒数走，树长成后（约 4.2s→8.2s）渐入，重播时再淡回来
-  function auroraAmount() {
-    let s;
-    if (window.FirPlayer && Number.isFinite(window.FirPlayer.time)) s = window.FirPlayer.time;
-    else s = (performance.now() / 1000) % 18.6;
-    const u = Math.min(1, Math.max(0, (s - 5.5) / 2.6));
-    return u * u * (3 - 2 * u);
-  }
-
-  // 写实背景：优先用清理自原视频画面的雪山湖泊照片垫底；图片未就绪时自动退回手绘背景
-  function drawPhoto() {
-    const img = isTall ? photoT : photoW;
-    if (!img || !img.complete || !img.naturalWidth) return false;
-    const iw = img.naturalWidth, ih = img.naturalHeight;
-    const k = Math.max(W / iw, H / ih);
-    const dw = iw * k, dh = ih * k;
-    const hz = isTall ? PHOTO_HZ.tall : PHOTO_HZ.wide;
-    const x = (W - dw) / 2;
-    const y = HOR - hz * dh;
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(img, x, y, dw, dh);
-    return true;
-  }
-
-  function drawAurora(t) {
-    actx.setTransform(1, 0, 0, 1, 0, 0);
-    actx.clearRect(0, 0, AW, AH);
-    actx.globalCompositeOperation = 'lighter';
-    for (const rb of RIBBONS) {
-      const cx = rb.cx * AW, half = rb.w * AW;
-      const baseY = rb.y * AH, hgt = rb.h * AH;
-      for (let x = 0; x < AW; x++) {
-        const d = (x - cx) / half;
-        if (d < -1 || d > 1) continue;
-        const env = Math.pow(Math.cos(d * Math.PI / 2), 1.15);
-        const wave = Math.sin(x * 0.018 * rb.freq + t * rb.speed + rb.ph) * 0.62 +
-          Math.sin(x * 0.045 * rb.freq + t * rb.speed * 1.6 + rb.ph * 2) * 0.22;
-        const yc = baseY + wave * rb.amp * AH + Math.sin(t * 0.45 + rb.ph) * AH * 0.018;
-        const rays = 0.58 + 0.42 * Math.sin(x * 0.15 + t * 1.05 + rb.ph) * Math.sin(x * 0.066 - t * 0.58 + rb.ph * 1.7);
-        const hh = hgt * (0.62 + 0.38 * env) * (0.86 + 0.14 * Math.sin(x * 0.075 - t * 0.6 + rb.ph));
-        const a0 = env * rays * rb.op;
-        if (a0 <= 0.004) continue;
-        const g = actx.createLinearGradient(0, yc, 0, yc + hh);
-        const [r, gg, b] = rb.hue;
-        g.addColorStop(0, 'rgba(' + r + ',' + gg + ',' + b + ',0)');
-        g.addColorStop(0.50, 'rgba(' + r + ',' + gg + ',' + b + ',' + (a0 * 0.5).toFixed(3) + ')');
-        g.addColorStop(0.84, 'rgba(' + r + ',' + gg + ',' + b + ',' + a0.toFixed(3) + ')');
-        g.addColorStop(1, 'rgba(' + Math.min(255, r + 70) + ',255,' + Math.min(255, b + 40) + ',0)');
-        actx.fillStyle = g;
-        actx.fillRect(x, yc, 1.25, hh);
+  // 手机横屏辅助：优先让系统锁定横屏；不支持时由播放器内部把画面旋转 90° 铺满屏幕。
+  window.__tryLandscapeLock = function () {
+    try {
+      if (window.__autoLandscape === false || innerWidth >= innerHeight) return;
+      const el = document.getElementById('player');
+      const go = () => {
+        if (screen.orientation && screen.orientation.lock) {
+          try { Promise.resolve(screen.orientation.lock('landscape')).catch(() => {}); } catch (e) {}
+        }
+      };
+      if (document.fullscreenElement) { go(); return; }
+      if (el && el.requestFullscreen) {
+        el.requestFullscreen().then(go).catch(go);
+      } else {
+        go();
       }
-    }
-    actx.globalCompositeOperation = 'source-over';
-  }
-
-  function ridgePath(pts, y0, scale, closeY) {
-    ctx.beginPath();
-    ctx.moveTo(pts[0][0] * W, y0);
-    for (const p of pts) ctx.lineTo(p[0] * W, HOR - p[1] * H * scale);
-    ctx.lineTo(pts[pts.length - 1][0] * W, closeY);
-    ctx.lineTo(pts[0][0] * W, closeY);
-    ctx.closePath();
-  }
-
-  function drawMountains(A) {
-    // 左侧远山：只比湖面高一点点，颜色更淡更远
-    ridgePath(RIDGE_L, HOR, 1, HOR + 1);
-    const gl = ctx.createLinearGradient(0, HOR - H * 0.035, 0, HOR);
-    gl.addColorStop(0, '#31496c');
-    gl.addColorStop(1, '#0d1c31');
-    ctx.fillStyle = gl;
-    ctx.fill();
-
-    // 右侧大雪山
-    ridgePath(RIDGE_R, HOR, 1, HOR + 1);
-    const g = ctx.createLinearGradient(0, HOR - 0.34 * H, 0, HOR);
-    g.addColorStop(0, '#dbe6f6');
-    g.addColorStop(0.08, '#b3c5e0');
-    g.addColorStop(0.22, '#7189ad');
-    g.addColorStop(0.46, '#33496d');
-    g.addColorStop(0.76, '#15253f');
-    g.addColorStop(1, '#0a1628');
-    ctx.fillStyle = g;
-    ctx.fill();
-
-    // 岩石暗纹：从山脊往左下方斜拖的暗带，让山体不是一块纯色
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(RIDGE_R[0][0] * W, HOR);
-    for (const p of RIDGE_R) ctx.lineTo(p[0] * W, HOR - p[1] * H);
-    ctx.lineTo(RIDGE_R[RIDGE_R.length - 1][0] * W, HOR);
-    ctx.closePath();
-    ctx.clip();
-    ctx.fillStyle = 'rgba(9, 20, 38, 0.34)';
-    for (const [x, h, w, d] of ROCKS) {
-      ctx.beginPath();
-      ctx.moveTo(x * W, HOR - h * H);
-      ctx.lineTo((x - w) * W, HOR - (h - d) * H);
-      ctx.lineTo((x - w * 0.55) * W, HOR - (h - d * 1.15) * H);
-      ctx.closePath();
-      ctx.fill();
-    }
-    ctx.restore();
-
-    // 山脊雪线（细亮边，不加粗）
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(RIDGE_R[0][0] * W, HOR - RIDGE_R[0][1] * H);
-    for (let i = 1; i < RIDGE_R.length; i++) ctx.lineTo(RIDGE_R[i][0] * W, HOR - RIDGE_R[i][1] * H);
-    ctx.strokeStyle = 'rgba(226, 238, 255, ' + (0.20 + 0.12 * A).toFixed(3) + ')';
-    ctx.lineWidth = Math.max(1, H * 0.001);
-    ctx.lineJoin = 'round';
-    ctx.stroke();
-    ctx.restore();
-
-    // 对岸暖灯
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    for (const l of lights) {
-      const f = 0.62 + 0.38 * Math.sin(performance.now() / 700 + l.ph);
-      ctx.fillStyle = 'rgba(255, 186, 112, ' + (0.75 * f).toFixed(3) + ')';
-      ctx.beginPath();
-      ctx.arc(l.x, l.y, Math.max(1, H * 0.0016), 0, 6.2832);
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-
-  function drawWater(t, A, hasPhoto) {
-    if (!hasPhoto) {
-      const g = ctx.createLinearGradient(0, HOR, 0, H);
-      g.addColorStop(0, '#0c2138');
-      g.addColorStop(0.35, '#071528');
-      g.addColorStop(1, '#03080f');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, HOR, W, H - HOR);
-
-      // 右侧山体的暗色倒影：以水面为轴逐点镜像
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(RIDGE_R[0][0] * W, HOR);
-      for (const p of RIDGE_R) ctx.lineTo(p[0] * W, HOR + p[1] * H * 0.82);
-      ctx.lineTo(RIDGE_R[RIDGE_R.length - 1][0] * W, HOR);
-      ctx.closePath();
-      const mr = ctx.createLinearGradient(0, HOR, 0, HOR + 0.24 * H);
-      mr.addColorStop(0, 'rgba(22, 40, 66, 0.72)');
-      mr.addColorStop(1, 'rgba(6, 14, 26, 0.0)');
-      ctx.fillStyle = mr;
-      ctx.fill();
-      ctx.restore();
-    }
-
-    // 湖面上的极光倒影（随极光强度出现）
-    if (A > 0.005) {
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      const rows = 26;
-      for (let i = 0; i < rows; i++) {
-        const a = i / rows;
-        const yy = HOR + 2 + a * (H - HOR) * 0.8;
-        const wob = Math.sin(t * 0.9 + i * 0.7) * W * 0.022;
-        const alpha = ((1 - a) * 0.11 + 0.014) * A;
-        const gx = ctx.createLinearGradient(W * 0.14 + wob, 0, W * 0.98 + wob, 0);
-        gx.addColorStop(0, 'rgba(70,230,170,0)');
-        gx.addColorStop(0.42, 'rgba(80,235,175,' + alpha.toFixed(3) + ')');
-        gx.addColorStop(0.68, 'rgba(110,215,255,' + (alpha * 0.78).toFixed(3) + ')');
-        gx.addColorStop(1, 'rgba(110,215,255,0)');
-        ctx.fillStyle = gx;
-        ctx.fillRect(0, yy, W, Math.max(1, (H - HOR) * 0.014));
-      }
-      ctx.restore();
-    }
-  }
-
-  let t0 = performance.now();
-  function frameLoop(now) {
-    if (!W || !H) build();
-    if (W && H) {
-      const t = (now - t0) / 1000;
-      const A = auroraAmount();
-
-      const hasPhoto = drawPhoto();
-
-      if (!hasPhoto) {
-        // 夜空
-        const sky = ctx.createLinearGradient(0, 0, 0, HOR);
-        sky.addColorStop(0, '#030817');
-        sky.addColorStop(0.45, '#071634');
-        sky.addColorStop(0.85, '#0b2140');
-        sky.addColorStop(1, '#0d2946');
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, W, HOR + 1);
-      }
-
-      // 紫色星云（随极光一起渐入）
-      if (A > 0.005) {
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        const neb = ctx.createRadialGradient(W * 0.27, H * 0.22, 0, W * 0.27, H * 0.22, W * 0.34);
-        neb.addColorStop(0, 'rgba(128, 86, 196, ' + (0.20 * A).toFixed(3) + ')');
-        neb.addColorStop(0.55, 'rgba(86, 92, 196, ' + (0.10 * A).toFixed(3) + ')');
-        neb.addColorStop(1, 'rgba(60, 70, 160, 0)');
-        ctx.fillStyle = neb;
-        ctx.fillRect(0, 0, W, HOR);
-        ctx.restore();
-      }
-
-      // 星星（照片背景自带星空，只叠一层轻微闪烁）
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.fillStyle = '#e8f1ff';
-      for (const s of stars) {
-        ctx.globalAlpha = (hasPhoto ? 0.42 : 1) * (0.16 + 0.42 * (0.5 + 0.5 * Math.sin(t * s.sp + s.ph)));
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, 6.2832);
-        ctx.fill();
-      }
-      ctx.restore();
-
-      // 极光
-      if (A > 0.005) {
-        drawAurora(t);
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = Math.min(1, A * (hasPhoto ? 1.12 : 1));
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(aur, 0, 0, W, HOR);
-        ctx.restore();
-      }
-
-      if (!hasPhoto) drawMountains(A);
-      drawWater(t, A, hasPhoto);
-
-      // 水天交界的薄雾
-      const mist = ctx.createLinearGradient(0, HOR - H * 0.05, 0, HOR + H * 0.028);
-      mist.addColorStop(0, 'rgba(160,205,240,0)');
-      mist.addColorStop(0.6, 'rgba(165,205,240,' + (0.05 + 0.06 * A).toFixed(3) + ')');
-      mist.addColorStop(1, 'rgba(160,200,235,0)');
-      ctx.fillStyle = mist;
-      ctx.fillRect(0, HOR - H * 0.05, W, H * 0.078);
-    }
-    requestAnimationFrame(frameLoop);
-  }
-
-  if (window.ResizeObserver) new ResizeObserver(build).observe(frame);
-  window.addEventListener('resize', build);
-  requestAnimationFrame(frameLoop);
-})();
+    } catch (e) { /* 忽略不支持的环境 */ }
+  };
+  document.addEventListener('fullscreenchange', () => { window.__tryLandscapeLock(); });
   </script>
   <script>
 'use strict';
@@ -2638,6 +2444,8 @@ function renderTree(seconds, { pure = false, greeting = SETTINGS.greeting } = {}
   if (gate) {
     gate.addEventListener('click', () => {
       if (gate.classList.contains('leaving')) return;
+      // 祝福横版链接：点击时尝试让手机系统也锁定横屏（支持的手机会自动转过去；不支持则保留页面内自动横屏）
+      window.__tryLandscapeLock && window.__tryLandscapeLock();
       gate.classList.add('leaving');
       setTimeout(() => gate.remove(), 800);
       if (window.FirPlayer) {
@@ -2665,100 +2473,6 @@ function renderTree(seconds, { pure = false, greeting = SETTINGS.greeting } = {}
   sync();
 })();
   </script>
-  <script>
-'use strict';
 
-// 定制祝福：生成带 ?to=&msg= 的专属链接，并实时刷新画面上的中文祝福语
-(() => {
-  const panel = document.getElementById('customPanel');
-  if (!panel) return;
-  const openBtn = document.getElementById('customize');
-  const form = document.getElementById('customForm');
-  const toInput = document.getElementById('customTo');
-  const msgInput = document.getElementById('customMsg');
-  const linkBox = document.getElementById('customLink');
-  const copyBtn = document.getElementById('customCopy');
-  const toast = document.getElementById('customToast');
-  const result = document.getElementById('customResult');
-  const closeBtn = document.getElementById('customClose');
-  const DEFAULT = '愿你走得再远，都有人为你留灯';
-  const MAX_TO = 8, MAX_MSG = 20;
-
-  function tidy(value, max) {
-    return Array.from(String(value || '').replace(/[\r\n<>]/g, ' ').trim()).slice(0, max).join('');
-  }
-  function compose(to, msg) {
-    const body = tidy(msg, MAX_MSG) || DEFAULT;
-    return to ? ('致' + to + '：' + body) : body;
-  }
-  function apply(to, msg) {
-    if (window.setGreetingMessage) window.setGreetingMessage(compose(to, msg));
-    document.title = to ? ('致' + to + ' · 星落成树') : '星落成树 · 粒子圣诞树';
-  }
-  function buildUrl(to, msg) {
-    const url = new URL(location.href);
-    url.search = '';
-    url.hash = '';
-    if (to) url.searchParams.set('to', to);
-    if (msg && msg !== DEFAULT) url.searchParams.set('msg', msg);
-    return url.toString();
-  }
-
-  function openPanel() {
-    toInput.value = SETTINGS.to || '';
-    msgInput.value = SETTINGS.customMsg || DEFAULT;
-    result.hidden = true;
-    toast.textContent = '';
-    panel.hidden = false;
-    setTimeout(() => msgInput.focus(), 30);
-  }
-  function closePanel() {
-    panel.hidden = true;
-  }
-
-  if (openBtn) openBtn.addEventListener('click', openPanel);
-  if (closeBtn) closeBtn.addEventListener('click', closePanel);
-  panel.addEventListener('click', e => { if (e.target === panel) closePanel(); });
-  window.addEventListener('keydown', e => {
-    if (!panel.hidden && e.code === 'Escape') {
-      e.stopPropagation();
-      closePanel();
-    }
-  }, true);
-
-  form.addEventListener('submit', e => {
-    e.preventDefault();
-    const to = tidy(toInput.value, MAX_TO);
-    const msg = tidy(msgInput.value, MAX_MSG) || DEFAULT;
-    toInput.value = to;
-    msgInput.value = msg;
-    apply(to, msg);
-    const url = buildUrl(to, msg);
-    linkBox.value = url;
-    result.hidden = false;
-    toast.textContent = '专属链接已生成';
-    try { history.replaceState(null, '', url); } catch (err) { /* file:// 下忽略 */ }
-    // 跳到文字写好的时刻，关掉面板就能看到新祝福语的效果
-    if (window.FirPlayer && window.FirPlayer.time < 13) window.FirPlayer.seek(15.8);
-    linkBox.select();
-  });
-
-  if (copyBtn) {
-    copyBtn.addEventListener('click', async () => {
-      const text = linkBox.value;
-      let ok = false;
-      try {
-        await navigator.clipboard.writeText(text);
-        ok = true;
-      } catch (err) {
-        linkBox.select();
-        linkBox.setSelectionRange(0, 99999);
-        try { ok = document.execCommand('copy'); } catch (err2) { ok = false; }
-      }
-      toast.textContent = ok ? '已复制！去微信粘贴发给好友吧' : '复制失败，请长按链接手动复制';
-    });
-  }
-})();
-  </script>
 </body>
 </html>
