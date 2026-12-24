@@ -286,7 +286,7 @@ const SETTINGS = {
   snow: true,
   fireworks: true,
   greeting: true,              // 手写 Merry Christmas 与下一行中文
-  message: '愿你走得再远，都有人为你留灯',
+  message: '祝你快乐，不止圣诞这一天',
   maxEdge: 1920,               // 预览画布的长边上限，较慢的设备可改为 1280
   fps: 30,                     // 最高预览帧率，切到后台会自动暂停
   autoplay: true               // 首次打开播放一遍，停在片尾
@@ -2178,15 +2178,15 @@ function renderTree(seconds, { pure = false, greeting = SETTINGS.greeting } = {}
     const maxLen = Math.max.apply(null, lines.map(l => Array.from(l).length).concat([1]));
 
     if (to) {
-      txt.style.letterSpacing = '0.09em'; txt.style.fontWeight = '600';
+      txt.style.letterSpacing = '0.14em'; txt.style.fontWeight = '500';
       toEl.style.display = '';
       tagEl.textContent = st.fmt === 'zhi' ? '' : 'TO';
       tagEl.style.display = st.fmt === 'zhi' ? 'none' : '';
       nameEl.textContent = st.fmt === 'zhi' ? ('致 ' + to) : to;
-      const fsTo = tallNow ? fw * 0.054 : Math.min(fw * 0.0215, fw * 0.36 / (maxLen * 1.2));
+      const fsTo = tallNow ? fw * 0.054 : Math.min(fw * 0.0155, fw * 0.36 / (maxLen * 1.2));
       toEl.style.fontSize = fsTo.toFixed(1) + 'px';
-      wrap.style.top = tallNow ? '7.2%' : '46.9%';
-      txt.style.marginTop = (tallNow ? fw * 0.032 : fsTo * 0.55).toFixed(1) + 'px';
+      wrap.style.top = tallNow ? '7.2%' : '45.8%';
+      txt.style.marginTop = (tallNow ? fw * 0.032 : fsTo * 0.45).toFixed(1) + 'px';
     } else {
       toEl.style.display = 'none';
       wrap.style.top = tallNow ? '9.5%' : '49.2%';
@@ -2201,11 +2201,11 @@ function renderTree(seconds, { pure = false, greeting = SETTINGS.greeting } = {}
       wrap.style.width = '100%';
       if (to) {
         wrap.style.top = '14.6%';
-        toEl.style.fontSize = (fw * 0.034).toFixed(1) + 'px';
-        txt.style.marginTop = (fw * 0.012).toFixed(1) + 'px';
-        txt.style.letterSpacing = '0.1em';
-        txt.style.fontWeight = '600';
-        fsBody = Math.min(fw * 0.0275, (fw * 0.86) / (maxLen * 1.18));
+        toEl.style.fontSize = (fw * 0.031).toFixed(1) + 'px';
+        txt.style.marginTop = (fw * 0.014).toFixed(1) + 'px';
+        txt.style.letterSpacing = '0.14em';
+        txt.style.fontWeight = '500';
+        fsBody = Math.min(fw * 0.0305, (fw * 0.86) / (maxLen * 1.2));
       } else {
         wrap.style.top = '15.8%';
         txt.style.marginTop = '0px';
@@ -2218,10 +2218,10 @@ function renderTree(seconds, { pure = false, greeting = SETTINGS.greeting } = {}
       wrap.style.width = '';
       fsBody = tallNow
         ? Math.min(fw * 0.048, (fw * 0.86) / (maxLen * 1.13))
-        : (to ? Math.min(fw * 0.0202, (fw * 0.38) / (maxLen * 1.13)) : Math.min(fw * 0.01289, (fw * 0.36) / (maxLen * 1.18)));
+        : (to ? Math.min(fw * 0.01289, (fw * 0.40) / (maxLen * 1.18)) : Math.min(fw * 0.01289, (fw * 0.36) / (maxLen * 1.18)));
     }
     txt.style.fontSize = fsBody.toFixed(1) + 'px';
-    txt.style.lineHeight = '1.5';
+    txt.style.lineHeight = to ? '1.65' : '1.5';
     const op = clamp((seconds - 12.55) / 0.4, 0, 1);
     ov.style.opacity = op.toFixed(3);
   }
