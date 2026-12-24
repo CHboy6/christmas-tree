@@ -145,6 +145,20 @@ footer {
 }
 
 
+/* ===== 竖版方案一：原生雪山湖景 + 极光天幕 + 实时粒子树发光叠加 ===== */
+#tallBg, #tallSky { position: absolute; pointer-events: none; display: none; }
+#tallBg { left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+#tallSky {
+  left: -9.26%; top: -2.6%; width: 118.5%; height: 47.9%; max-width: none; object-fit: cover;
+  opacity: .92; filter: saturate(1.15) blur(1px);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.95) 26%, transparent 100%);
+  mask-image: linear-gradient(to bottom, rgba(0,0,0,.95) 26%, transparent 100%);
+}
+#frame.tall-scene { isolation: isolate; }
+#frame.tall-scene #tallBg, #frame.tall-scene #tallSky { display: block; }
+#frame.tall-scene > video { visibility: hidden; }
+#frame.tall-scene #tree { mix-blend-mode: screen; }
+
 /* ===== 视频底片 + 定制祝福文字覆盖 ===== */
 #frame > video { object-fit: cover; }
 #blessingOverlay { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
@@ -174,6 +188,8 @@ footer {
   <main id="player">
     <div id="frame">
       <!-- 原片级极光/雪山/湖面圣诞场景底片（已清理水印）；纯树模式切换为 WebGL 透明前景 -->
+      <img id="tallBg" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/V3KxbSgDOoDShdxgbwecrIvcnNb" alt="" aria-hidden="true">
+      <img id="tallSky" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VxXIbRuwVojvacxMwaJcMxR5nUb" alt="" aria-hidden="true">
       <video id="plate" muted playsinline preload="auto" aria-hidden="true"
         data-wide="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HD5EbD9O2oSrfhx6lCdcwexense"
         data-tall="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CfNlbD2l9oNSW6xruYPcNNdbn9d"></video>
@@ -1608,7 +1624,7 @@ function writeGreeting(t) {
     gl.uniform3f(scriptLight.u.tip, xy[0], xy[1], smooth(1.11, 1, idx));
     pass(scriptLight);
   }
-  if (t > 22.36) pass(subtitle, {
+  if (t > 22.36 && !window.__tallScene) pass(subtitle, {
     words: chinese
   });
 }
@@ -2060,6 +2076,7 @@ function renderTree(seconds, { pure = false, greeting = SETTINGS.greeting } = {}
   const gate = byId('gate');
   const hasVideo = !!(plate.dataset.wide && plate.dataset.tall);
   let pure = !hasVideo || !SETTINGS.background;
+  let tallScene = false;
   let tall = SETTINGS.orientation === 'auto' ? innerHeight > innerWidth : SETTINGS.orientation === 'tall';
   let playing = false;
   let seconds = 0;
@@ -2150,7 +2167,7 @@ function renderTree(seconds, { pure = false, greeting = SETTINGS.greeting } = {}
     const txt = ov.querySelector('.bo-text');
     const to = (st.signed && st.to) ? st.to : '';
     const msg = (st.signed && st.msg) ? st.msg : (SETTINGS.message || '');
-    const show = !!(msg && !pure);
+    const show = !!(msg && (!pure || tallScene));
     ov.hidden = !show;
     if (!show) return;
 
@@ -2161,6 +2178,7 @@ function renderTree(seconds, { pure = false, greeting = SETTINGS.greeting } = {}
     const maxLen = Math.max.apply(null, lines.map(l => Array.from(l).length).concat([1]));
 
     if (to) {
+      txt.style.letterSpacing = '0.09em'; txt.style.fontWeight = '600';
       toEl.style.display = '';
       tagEl.textContent = st.fmt === 'zhi' ? '' : 'TO';
       tagEl.style.display = st.fmt === 'zhi' ? 'none' : '';
@@ -2171,13 +2189,37 @@ function renderTree(seconds, { pure = false, greeting = SETTINGS.greeting } = {}
       txt.style.marginTop = (tallNow ? fw * 0.032 : fsTo * 0.55).toFixed(1) + 'px';
     } else {
       toEl.style.display = 'none';
-      wrap.style.top = tallNow ? '9.5%' : '47.8%';
+      wrap.style.top = tallNow ? '9.5%' : '49.2%';
       txt.style.marginTop = '0px';
+      txt.style.letterSpacing = '0.18em';
+      txt.style.fontWeight = '500';
     }
     txt.textContent = msg;
-    const fsBody = tallNow
-      ? Math.min(fw * 0.048, (fw * 0.86) / (maxLen * 1.13))
-      : Math.min(fw * (to ? 0.0202 : 0.0205), (fw * 0.38) / (maxLen * 1.13));
+    let fsBody;
+    if (tallScene) {
+      wrap.style.left = '0%';
+      wrap.style.width = '100%';
+      if (to) {
+        wrap.style.top = '14.6%';
+        toEl.style.fontSize = (fw * 0.034).toFixed(1) + 'px';
+        txt.style.marginTop = (fw * 0.012).toFixed(1) + 'px';
+        txt.style.letterSpacing = '0.1em';
+        txt.style.fontWeight = '600';
+        fsBody = Math.min(fw * 0.0275, (fw * 0.86) / (maxLen * 1.18));
+      } else {
+        wrap.style.top = '15.8%';
+        txt.style.marginTop = '0px';
+        txt.style.letterSpacing = '0.18em';
+        txt.style.fontWeight = '500';
+        fsBody = Math.min(fw * 0.031, (fw * 0.88) / (maxLen * 1.22));
+      }
+    } else {
+      wrap.style.left = '';
+      wrap.style.width = '';
+      fsBody = tallNow
+        ? Math.min(fw * 0.048, (fw * 0.86) / (maxLen * 1.13))
+        : (to ? Math.min(fw * 0.0202, (fw * 0.38) / (maxLen * 1.13)) : Math.min(fw * 0.01289, (fw * 0.36) / (maxLen * 1.18)));
+    }
     txt.style.fontSize = fsBody.toFixed(1) + 'px';
     txt.style.lineHeight = '1.5';
     const op = clamp((seconds - 12.55) / 0.4, 0, 1);
@@ -2274,11 +2316,14 @@ function renderTree(seconds, { pure = false, greeting = SETTINGS.greeting } = {}
     else start();
   }
 
-  function layout(vertical, treeOnly) {
+  function layout(vertical, treeOnly, scheme = null) {
     const resume = playing;
     pause();
     tall = vertical;
     pure = treeOnly || !hasVideo;
+    tallScene = !!(vertical && scheme !== false && (scheme === true || treeOnly));
+    window.__tallScene = tallScene;
+    frame.classList.toggle('tall-scene', tallScene);
     plate.hidden = pure;
     const treeCv = byId('tree');
     if (treeCv) treeCv.hidden = !pure;
@@ -2328,9 +2373,13 @@ function renderTree(seconds, { pure = false, greeting = SETTINGS.greeting } = {}
     a.click();
   }
 
-  byId('wide').onclick = () => { window.__autoLandscape = true; layout(false, pure); };
-  byId('tall').onclick = () => { window.__autoLandscape = false; layout(true, pure); };
-  isolate.onclick = () => layout(tall, !pure);
+  byId('wide').onclick = () => { window.__autoLandscape = true; layout(false, false, false); };
+  byId('tall').onclick = () => { window.__autoLandscape = false; layout(true, true, true); };
+  isolate.onclick = () => {
+    if (tall && tallScene) layout(true, true, false);
+    else if (tall && pure && !tallScene) layout(true, true, true);
+    else layout(tall, !pure);
+  };
   byId('save').onclick = saveFrame;
   byId('expand').onclick = fullscreen;
   byId('expand').hidden = !document.fullscreenEnabled;
